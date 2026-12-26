@@ -1,0 +1,1423 @@
+import { useEffect, useMemo, useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
+import Button from "./ui/Button";
+import GlobalSearch from "./GlobalSearch";
+import dimensionService from "../api/services/dimensionService";
+import { childMaySeeNavPerm } from "../utils/tenantAccess";
+
+/* ─────────────────────────────────────────────────────────────────
+   SVG ICON PRIMITIVE
+───────────────────────────────────────────────────────────────── */
+const Icon = ({ children, className = "" }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
+    {children}
+  </svg>
+);
+
+/* ─────────────────────────────────────────────────────────────────
+   ICONS
+───────────────────────────────────────────────────────────────── */
+const icons = {
+  dashboard: (
+    <Icon className="h-4 w-4">
+      <path d="M3 13.5 12 4l9 9.5" />
+      <path d="M5 11.5V20h14v-8.5" />
+    </Icon>
+  ),
+  raw: (
+    <Icon className="h-4 w-4">
+      <path d="M5 12h14" />
+      <path d="M7 7h10v10H7z" />
+    </Icon>
+  ),
+  products: (
+    <Icon className="h-4 w-4">
+      <path d="M4 7.5 12 3l8 4.5-8 4.5L4 7.5Z" />
+      <path d="M4 7.5V16.5L12 21l8-4.5V7.5" />
+      <path d="M12 12v9" />
+    </Icon>
+  ),
+  warehouse: (
+    <Icon className="h-4 w-4">
+      <path d="M3 21h18" />
+      <path d="M5 21V8l7-4 7 4v13" />
+      <path d="M9 21v-6h6v6" />
+    </Icon>
+  ),
+  stock: (
+    <Icon className="h-4 w-4">
+      <path d="M12 3v18" />
+      <path d="m7 8 5-5 5 5" />
+      <path d="M5 21h14" />
+    </Icon>
+  ),
+  masters: (
+    <Icon className="h-4 w-4">
+      <path d="M12 3 4 7v10l8 4 8-4V7l-8-4Z" />
+      <path d="M4 7l8 4 8-4" />
+      <path d="M12 11v10" />
+    </Icon>
+  ),
+  parties: (
+    <Icon className="h-4 w-4">
+      <path d="M16 20v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+      <circle cx="10" cy="7" r="4" />
+      <path d="M20 8v6" />
+      <path d="M17 11h6" />
+    </Icon>
+  ),
+  accounts: (
+    <Icon className="h-4 w-4">
+      <path d="M4 6h16" />
+      <path d="M4 12h16" />
+      <path d="M4 18h16" />
+      <circle cx="7" cy="6" r="1.2" />
+      <circle cx="12" cy="12" r="1.2" />
+      <circle cx="17" cy="18" r="1.2" />
+    </Icon>
+  ),
+  reports: (
+    <Icon className="h-4 w-4">
+      <path d="M5 19V5" />
+      <path d="M10 19V9" />
+      <path d="M15 19v-6" />
+      <path d="M20 19V7" />
+    </Icon>
+  ),
+  users: (
+    <Icon className="h-4 w-4">
+      <path d="M16 20v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+      <circle cx="10" cy="7" r="4" />
+      <path d="M20 8v6" />
+      <path d="M17 11h6" />
+    </Icon>
+  ),
+  support: (
+    <Icon className="h-4 w-4">
+      <path d="M21 11.5a8.5 8.5 0 1 1-3.45-6.85" />
+      <path d="M9 9h.01M12 9h.01M15 9h.01" />
+      <path d="M8 14h8" />
+    </Icon>
+  ),
+  chevron: (
+    <Icon className="h-3 w-3">
+      <path d="m9 18 6-6-6-6" />
+    </Icon>
+  ),
+  menu: (
+    <Icon className="h-4 w-4">
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </Icon>
+  ),
+  close: (
+    <Icon className="h-4 w-4">
+      <path d="M6 6l12 12M18 6 6 18" />
+    </Icon>
+  ),
+  sun: (
+    <Icon className="h-4 w-4">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+    </Icon>
+  ),
+  moon: (
+    <Icon className="h-4 w-4">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </Icon>
+  ),
+  bell: (
+    <Icon className="h-4 w-4">
+      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+    </Icon>
+  ),
+};
+
+/* ─────────────────────────────────────────────────────────────────
+   NAVIGATION CONFIG
+───────────────────────────────────────────────────────────────── */
+const navigation = [
+  {
+    title: "Projects",
+    id: "projects",
+    color: "from-sky-500 to-blue-600",
+    dot: "bg-sky-400",
+    items: [
+      {
+        to: "/projects",
+        label: "All projects",
+        icon: icons.warehouse,
+        perm: "projects",
+      },
+    ],
+  },
+  {
+    title: "Inventory",
+    id: "inventory",
+    color: "from-amber-500 to-orange-500",
+    dot: "bg-amber-400",
+    items: [
+      {
+        to: "/inventory/transfers",
+        label: "Stock Transfers",
+        icon: icons.stock,
+        perm: "inventory_ops",
+      },
+      {
+        to: "/inventory/issues",
+        label: "Material Issues",
+        icon: icons.stock,
+        perm: "inventory_ops",
+      },
+      {
+        to: "/inventory/adjustments",
+        label: "Stock Adjustments",
+        icon: icons.stock,
+        perm: "inventory_ops",
+      },
+      {
+        to: "/inventory/low-stock",
+        label: "Low Stock",
+        icon: icons.stock,
+        perm: "inventory_ops",
+      },
+      {
+        to: "/inventory/history",
+        label: "Stock History",
+        icon: icons.stock,
+        perm: "inventory_ops",
+      },
+    ],
+  },
+  {
+    title: "Purchase",
+    id: "purchase",
+    color: "from-blue-500 to-cyan-500",
+    dot: "bg-blue-400",
+    items: [
+      {
+        to: "/procurement/requests",
+        label: "Purchase Requests",
+        icon: icons.stock,
+        perm: "procurement",
+      },
+      {
+        to: "/procurement/rfqs",
+        label: "RFQs",
+        icon: icons.stock,
+        perm: "procurement",
+      },
+      {
+        to: "/procurement/orders",
+        label: "Purchase Orders",
+        icon: icons.stock,
+        perm: "procurement",
+      },
+      {
+        to: "/procurement/receipts",
+        label: "Goods Receipts",
+        icon: icons.stock,
+        perm: "procurement",
+      },
+      {
+        to: "/purchase-invoices",
+        label: "Invoices",
+        icon: icons.stock,
+        perm: "purchase_invoices",
+      },
+      {
+        to: "/purchase-returns",
+        label: "Returns",
+        icon: icons.stock,
+        perm: "purchase_returns",
+      },
+      {
+        to: "/opening-stock",
+        label: "Opening Stock",
+        icon: icons.stock,
+        perm: "opening_stock",
+      },
+      {
+        to: "/suppliers",
+        label: "Suppliers",
+        icon: icons.parties,
+        perm: "suppliers",
+      },
+    ],
+  },
+  {
+    title: "Sales",
+    id: "sales",
+    color: "from-emerald-500 to-teal-500",
+    dot: "bg-emerald-400",
+    items: [
+      {
+        to: "/sales-orders",
+        label: "Orders",
+        icon: icons.stock,
+        perm: "sales_orders",
+      },
+      {
+        to: "/sales-invoices",
+        label: "Invoices",
+        icon: icons.stock,
+        perm: "sales_invoices",
+      },
+      
+      {
+        to: "/sales-returns",
+        label: "Returns",
+        icon: icons.stock,
+        perm: "sales_returns",
+      },
+      {
+        to: "/customers",
+        label: "Customers",
+        icon: icons.parties,
+        perm: "customers",
+      },
+      {
+        to: "/salesmen",
+        label: "Salesmen",
+        icon: icons.parties,
+        perm: "salesmen",
+      },
+    ],
+  },
+  {
+    title: "Payments",
+    id: "payments",
+    color: "from-amber-500 to-yellow-500",
+    dot: "bg-amber-400",
+    items: [
+      {
+        to: "/payments/requests",
+        label: "Payment Requests",
+        icon: icons.accounts,
+        perm: "payment_requests",
+      },
+      {
+        to: "/payments/approvals",
+        label: "Approvals",
+        icon: icons.accounts,
+        approverOnly: true,
+      },
+      {
+        to: "/payments/vouchers",
+        label: "Payment Vouchers",
+        icon: icons.accounts,
+        perm: "payment_requests",
+      },
+    ],
+  },
+  {
+    title: "Bank",
+    id: "bank",
+    color: "from-violet-500 to-purple-500",
+    dot: "bg-violet-400",
+    items: [
+      {
+        to: "/purchase-bank-payments",
+        label: "Bank Payments",
+        icon: icons.accounts,
+        perm: "purchase_bank_payments",
+      },
+      {
+        to: "/sales-bank-receipts",
+        label: "Bank Receipts",
+        icon: icons.accounts,
+        perm: "sales_bank_receipts",
+      },
+      {
+        to: "/salesman-commission-payments",
+        label: "Commission Vouchers",
+        icon: icons.accounts,
+        perm: "salesman_commission_payments",
+      },
+      {
+        to: "/expenses",
+        label: "Expenses",
+        icon: icons.accounts,
+        perm: "expenses",
+      },
+      {
+        to: "/journal-vouchers",
+        label: "Journal Vouchers",
+        icon: icons.accounts,
+        perm: "journal_vouchers",
+      },
+      {
+        to: "/bank-transfers",
+        label: "Bank Transfers",
+        icon: icons.accounts,
+        perm: "bank_transfers",
+      },
+    ],
+  },
+  {
+    title: "Reports",
+    id: "reports",
+    color: "from-amber-500 to-orange-500",
+    dot: "bg-amber-400",
+    groups: [
+      {
+        id: "financial-statements",
+        label: "Financial Statements",
+        items: [
+          {
+            to: "/reports/balance-sheet",
+            label: "Balance Sheet",
+            icon: icons.reports,
+            perm: "reports_balance_sheet",
+          },
+          {
+            to: "/reports/profit-loss",
+            label: "Profit & Loss",
+            icon: icons.reports,
+            perm: "reports_profit_loss",
+          },
+          {
+            to: "/reports/comparative-profit-loss",
+            label: "Comparative P&L",
+            icon: icons.reports,
+            perm: "reports_comparative_profit_loss",
+          },
+        ],
+      },
+      {
+        id: "accounting-registers",
+        label: "Accounting Registers",
+        items: [
+          {
+            to: "/reports/trial-balance",
+            label: "Trial Balance",
+            icon: icons.reports,
+            perm: "reports_trial_balance",
+          },
+          {
+            to: "/reports/general-ledger",
+            label: "General Ledger",
+            icon: icons.reports,
+            perm: "reports_general_ledger",
+          },
+          {
+            to: "/reports/day-book",
+            label: "Day Book",
+            icon: icons.reports,
+            perm: "reports_day_book",
+          },
+          {
+            to: "/reports/cash-flow",
+            label: "Cash Flow",
+            icon: icons.reports,
+            perm: "reports_cash_flow",
+          },
+          {
+            to: "/reports/intercompany-cash",
+            label: "Inter-company Cash",
+            icon: icons.reports,
+            perm: "reports_intercompany_cash",
+          },
+          {
+            to: "/reports/expense-analysis",
+            label: "Expense Analysis",
+            icon: icons.reports,
+            perm: "reports_expense_analysis",
+          },
+        ],
+      },
+      {
+        id: "ledger-reports",
+        label: "Ledger Reports",
+        items: [
+          {
+            to: "/reports/ledger",
+            label: "COA Ledger",
+            icon: icons.reports,
+            perm: "reports_ledger",
+          },
+          {
+            to: "/reports/account-statement",
+            label: "Account Statement",
+            icon: icons.reports,
+            perm: "reports_account_statement",
+          },
+          {
+            to: "/reports/party-ledger",
+            label: "Party Ledger",
+            icon: icons.reports,
+            perm: "reports_party_ledger",
+          },
+        ],
+      },
+      {
+        id: "receivables-payables",
+        label: "Receivables & Payables",
+        items: [
+          {
+            to: "/reports/aging",
+            label: "Aging (AR / AP)",
+            icon: icons.reports,
+            perm: "reports_aging",
+          },
+        ],
+      },
+      {
+        id: "sales-reports",
+        label: "Sales Reports",
+        items: [
+          {
+            to: "/reports/sales",
+            label: "Sales Summary",
+            icon: icons.reports,
+            perm: "reports_sales",
+          },
+          {
+            to: "/reports/sales/invoices",
+            label: "By Invoice",
+            icon: icons.reports,
+            perm: "reports_sales",
+          },
+          {
+            to: "/reports/sales/by-product",
+            label: "By Product",
+            icon: icons.reports,
+            perm: "reports_sales",
+          },
+          {
+            to: "/reports/sales/monthly",
+            label: "Monthly Trend",
+            icon: icons.reports,
+            perm: "reports_sales",
+          },
+          {
+            to: "/reports/sales/by-customer",
+            label: "By Customer",
+            icon: icons.reports,
+            perm: "reports_sales",
+          },
+          {
+            to: "/reports/sales/by-salesman",
+            label: "By Salesman",
+            icon: icons.reports,
+            perm: "reports_sales",
+          },
+          {
+            to: "/reports/sales/by-warehouse",
+            label: "By Warehouse",
+            icon: icons.reports,
+            perm: "reports_sales",
+          },
+          {
+            to: "/reports/sales/returns",
+            label: "Returns",
+            icon: icons.reports,
+            perm: "reports_sales",
+          },
+          {
+            to: "/reports/sales/receipts",
+            label: "Receipts",
+            icon: icons.reports,
+            perm: "reports_sales",
+          },
+          {
+            to: "/reports/salesman",
+            label: "Salesman Commissions",
+            icon: icons.reports,
+            perm: "reports_salesman",
+          },
+        ],
+      },
+      {
+        id: "inventory-reports",
+        label: "Inventory Reports",
+        items: [
+          {
+            to: "/reports/inventory/stock-quantity",
+            label: "Stock by Quantity",
+            icon: icons.reports,
+            perm: "reports_inventory",
+          },
+          {
+            to: "/reports/inventory/stock-valuation",
+            label: "Stock by Valuation",
+            icon: icons.reports,
+            perm: "reports_inventory",
+          },
+        ],
+      },
+      {
+        id: "report-setup",
+        label: "Setup",
+        items: [
+          {
+            to: "/reports/coa-completeness",
+            label: "COA Completeness",
+            icon: icons.reports,
+            perm: "reports_coa_completeness",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: "Admin",
+    id: "administrator",
+    color: "from-rose-500 to-pink-500",
+    dot: "bg-rose-400",
+    items: [
+      {
+        to: "/masters/units",
+        label: "Units",
+        icon: icons.masters,
+        perm: "masters_units",
+      },
+      {
+        to: "/masters/brands",
+        label: "Brands",
+        icon: icons.masters,
+        perm: "masters_brands",
+      },
+      {
+        to: "/masters/categories",
+        label: "Categories",
+        icon: icons.masters,
+        perm: "masters_categories",
+      },
+      {
+        to: "/masters/rate-list-groups",
+        label: "Rate List Groups",
+        icon: icons.masters,
+        perm: "rate_list_groups",
+      },
+      {
+        to: "/rate-lists",
+        label: "Rate Lists",
+        icon: icons.products,
+        perm: "rate_list",
+      },
+      {
+        to: "/warehouses",
+        label: "Warehouses",
+        icon: icons.warehouse,
+        perm: "warehouses",
+      },
+      {
+        to: "/raw-materials",
+        label: "Raw Materials",
+        icon: icons.raw,
+        perm: "raw_materials",
+      },
+      {
+        to: "/products",
+        label: "Products",
+        icon: icons.products,
+        perm: "products",
+      },
+      {
+        to: "/production",
+        label: "Assembly Process",
+        icon: icons.products,
+        perm: "production",
+      },
+      {
+        to: "/accounts",
+        label: "Chart Of Accounts",
+        icon: icons.accounts,
+        perm: "accounts",
+      },
+      {
+        to: "/settings/staff",
+        label: "Staff access",
+        icon: icons.users,
+        orgAdminOnly: true,
+      },
+      {
+        to: "/settings/access",
+        label: "Company access",
+        icon: icons.users,
+        orgAdminOnly: true,
+        superAdminOnly: true,
+      },
+      {
+        to: "/settings/activity-log",
+        label: "Activity log",
+        icon: icons.reports,
+        orgAdminOnly: true,
+      },
+    ],
+  },
+  {
+    title: "Users",
+    id: "users",
+    color: "from-slate-500 to-slate-400",
+    dot: "bg-slate-400",
+    items: [
+      {
+        to: "/users/configure",
+        label: "Configure",
+        icon: icons.users,
+        perm: "dimensions",
+      },
+      {
+        to: "/support",
+        label: "Support",
+        icon: icons.support,
+        perm: "support",
+      },
+    ],
+  },
+];
+
+const pageTitles = {
+  "/": { title: "Dashboard", eyebrow: "Overview" },
+  "/raw-materials": { title: "Raw Materials", eyebrow: "Inventory" },
+  "/raw-materials/create": { title: "Create Raw Material", eyebrow: "Inventory" },
+  "/products": { title: "Products", eyebrow: "Inventory" },
+  "/products/create": { title: "Create Product", eyebrow: "Inventory" },
+  "/accounts": { title: "Chart of Accounts", eyebrow: "Accounting" },
+  "/accounts/create": { title: "Create Account", eyebrow: "Accounting" },
+  "/users/configure": { title: "Company Configure", eyebrow: "Users" },
+  "/users/configure/create": { title: "Create Company", eyebrow: "Users" },
+  "/reports/balance-sheet": { title: "Balance Sheet", eyebrow: "Reports" },
+  "/reports/profit-loss": { title: "Profit & Loss", eyebrow: "Reports" },
+  "/reports/trial-balance": { title: "Trial Balance", eyebrow: "Reports" },
+  "/reports/general-ledger": { title: "General Ledger", eyebrow: "Reports" },
+  "/reports/day-book": { title: "Day Book", eyebrow: "Reports" },
+  "/reports/cash-flow": { title: "Cash Flow Summary", eyebrow: "Reports" },
+  "/reports/intercompany-cash": {
+    title: "Inter-company Cash",
+    eyebrow: "Reports",
+  },
+  "/reports/account-statement": { title: "Account Statement", eyebrow: "Reports" },
+  "/reports/comparative-profit-loss": { title: "Comparative P&L", eyebrow: "Reports" },
+  "/reports/expense-analysis": { title: "Expense Analysis", eyebrow: "Reports" },
+  "/reports/ledger": { title: "Ledger Reports", eyebrow: "Reports" },
+  "/reports/party-ledger": { title: "Party Ledger", eyebrow: "Reports" },
+  "/reports/aging": { title: "Aging Reports", eyebrow: "Reports" },
+  "/reports/sales": { title: "Sales Summary", eyebrow: "Reports" },
+  "/reports/sales/invoices": { title: "Sales by Invoice", eyebrow: "Reports" },
+  "/reports/sales/by-product": { title: "Sales by Product", eyebrow: "Reports" },
+  "/reports/sales/monthly": { title: "Monthly Sales Trend", eyebrow: "Reports" },
+  "/reports/sales/by-customer": { title: "Sales by Customer", eyebrow: "Reports" },
+  "/reports/sales/by-salesman": { title: "Sales by Salesman", eyebrow: "Reports" },
+  "/reports/sales/by-warehouse": { title: "Sales by Warehouse", eyebrow: "Reports" },
+  "/reports/sales/by-dimension": { title: "Sales by Dimension", eyebrow: "Reports" },
+  "/reports/sales/returns": { title: "Sales Returns", eyebrow: "Reports" },
+  "/reports/sales/receipts": { title: "Sales Receipts", eyebrow: "Reports" },
+  "/reports/salesman": { title: "Salesman Commissions", eyebrow: "Reports" },
+  "/reports/inventory/stock-quantity": {
+    title: "Stock by Quantity",
+    eyebrow: "Reports",
+  },
+  "/reports/inventory/stock-valuation": {
+    title: "Stock by Valuation",
+    eyebrow: "Reports",
+  },
+  "/reports/inventory/item-ledger": {
+    title: "Item Ledger",
+    eyebrow: "Reports",
+  },
+  "/warehouses": { title: "Warehouses", eyebrow: "Inventory" },
+  "/inventory/transfers": { title: "Stock Transfers", eyebrow: "Inventory" },
+  "/inventory/issues": { title: "Material Issues", eyebrow: "Inventory" },
+  "/inventory/adjustments": { title: "Stock Adjustments", eyebrow: "Inventory" },
+  "/inventory/low-stock": { title: "Low Stock", eyebrow: "Inventory" },
+  "/inventory/history": { title: "Stock History", eyebrow: "Inventory" },
+  "/projects": { title: "Projects", eyebrow: "Projects" },
+  "/projects/create": { title: "New Project", eyebrow: "Projects" },
+  "/opening-stock": { title: "Opening Stock", eyebrow: "Inventory" },
+  "/production": { title: "Assembly Process", eyebrow: "Inventory" },
+  "/production/create": { title: "Create Assembly Process", eyebrow: "Inventory" },
+  "/purchase-invoices": { title: "Purchase Invoices", eyebrow: "Purchase" },
+  "/purchase-invoices/create": { title: "Create Purchase Invoice", eyebrow: "Purchase" },
+  "/purchase-returns": { title: "Purchase Returns", eyebrow: "Purchase" },
+  "/purchase-returns/create": { title: "Create Purchase Return", eyebrow: "Purchase" },
+  "/purchase-bank-payments": { title: "Bank Payments", eyebrow: "Bank" },
+  "/purchase-bank-payments/create": { title: "Create Bank Payment", eyebrow: "Bank" },
+  "/expenses": { title: "Expenses", eyebrow: "Accounting" },
+  "/expenses/create": { title: "Create Expense", eyebrow: "Accounting" },
+  "/journal-vouchers": { title: "Journal Vouchers", eyebrow: "Accounting" },
+  "/journal-vouchers/create": { title: "Create Journal Voucher", eyebrow: "Accounting" },
+  "/bank-transfers": { title: "Bank Transfers", eyebrow: "Bank" },
+  "/bank-transfers/create": { title: "Create Bank Transfer", eyebrow: "Bank" },
+  "/sales-invoices": { title: "Sales Invoices", eyebrow: "Sales" },
+  "/sales-invoices/create": { title: "Create Sales Invoice", eyebrow: "Sales" },
+  "/sales-orders": { title: "Sales Orders", eyebrow: "Sales" },
+  "/sales-orders/create": { title: "Create Sales Order", eyebrow: "Sales" },
+  "/sales-returns": { title: "Sales Returns", eyebrow: "Sales" },
+  "/sales-returns/create": { title: "Create Sales Return", eyebrow: "Sales" },
+  "/sales-bank-receipts": { title: "Bank Receipts", eyebrow: "Bank" },
+  "/sales-bank-receipts/create": { title: "Create Bank Receipt", eyebrow: "Bank" },
+  "/salesman-commission-payments": { title: "Commission Vouchers", eyebrow: "Bank" },
+  "/salesman-commission-payments/create": { title: "Create Commission Voucher", eyebrow: "Bank" },
+  "/customers": { title: "Customers", eyebrow: "Sales" },
+  "/customers/create": { title: "Create Customer", eyebrow: "Sales" },
+  "/salesmen": { title: "Salesmen", eyebrow: "Sales" },
+  "/salesmen/create": { title: "Create Salesman", eyebrow: "Sales" },
+  "/suppliers": { title: "Suppliers", eyebrow: "Purchase" },
+  "/suppliers/create": { title: "Create Supplier", eyebrow: "Purchase" },
+  "/masters/units": { title: "Units", eyebrow: "Masters" },
+  "/masters/categories": { title: "Categories", eyebrow: "Masters" },
+  "/masters/categories/create": { title: "Create Category", eyebrow: "Masters" },
+  "/masters/brands": { title: "Brands", eyebrow: "Masters" },
+  "/masters/rate-list-groups": { title: "Rate List Groups", eyebrow: "Masters" },
+  "/rate-lists": { title: "Rate Lists", eyebrow: "Sales" },
+  "/rate-lists/create": { title: "Create Rate List", eyebrow: "Sales" },
+  "/support": { title: "Support", eyebrow: "Users" },
+  "/settings/staff": { title: "Staff access", eyebrow: "Admin" },
+  "/settings/activity-log": { title: "Activity log", eyebrow: "Admin" },
+  "/reports/coa-completeness": {
+    title: "COA Completeness",
+    eyebrow: "Reports",
+  },
+};
+
+/* ─────────────────────────────────────────────────────────────────
+   NAV SECTION (collapsible)
+───────────────────────────────────────────────────────────────── */
+const getSectionItems = (section) =>
+  section.groups
+    ? section.groups.flatMap((group) => group.items)
+    : section.items || [];
+
+const pathMatches = (pathname, to) =>
+  pathname === to || pathname.startsWith(`${to}/`);
+
+const filterNavItems = (items = [], { isTenantChild, perms, isSuperAdmin, canApprovePayments }) =>
+  items.filter((item) => {
+    if (item.superAdminOnly) return Boolean(isSuperAdmin);
+    if (item.approverOnly) return Boolean(canApprovePayments);
+    if (item.orgAdminOnly) return !isTenantChild;
+    if (!isTenantChild) return true;
+    if (!item.perm) return false;
+    return childMaySeeNavPerm(item.perm, perms);
+  });
+
+const NavLinkItem = ({ item, onNavigate, compact = false }) => (
+  <NavLink
+    to={item.to}
+    end
+    onClick={onNavigate}
+    className={({ isActive }) =>
+      `group flex items-center gap-2.5 rounded-lg px-2.5 text-[13px] transition-all duration-150 ${
+        compact ? "py-1" : "py-1.5"
+      } ${
+        isActive
+          ? "bg-white/[0.1] text-white font-semibold"
+          : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-200 font-medium"
+      }`
+    }
+  >
+    {({ isActive }) => (
+      <>
+        <span
+          className={`shrink-0 transition-colors ${
+            isActive
+              ? "text-blue-400"
+              : "text-slate-600 group-hover:text-slate-400"
+          }`}
+        >
+          {item.icon}
+        </span>
+        <span className="truncate">{item.label}</span>
+        {isActive && (
+          <span className="ml-auto h-1 w-1 rounded-full bg-blue-400 shrink-0" />
+        )}
+      </>
+    )}
+  </NavLink>
+);
+
+const NavGroup = ({ group, onNavigate, pathname }) => {
+  const groupItems = group.items || [];
+  const isActiveGroup = groupItems.some((item) => pathMatches(pathname, item.to));
+  const [open, setOpen] = useState(isActiveGroup);
+
+  useEffect(() => {
+    if (isActiveGroup) {
+      setOpen(true);
+    }
+  }, [isActiveGroup, pathname]);
+
+  if (!groupItems.length) {
+    return null;
+  }
+
+  return (
+    <div className="mb-0.5">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        className="group flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-all hover:bg-white/[0.04]"
+      >
+        <span
+          className={`text-[10px] text-slate-600 transition-transform duration-200 group-hover:text-slate-400 ${open ? "rotate-90" : ""}`}
+        >
+          {icons.chevron}
+        </span>
+        <span
+          className={`flex-1 text-[11px] font-semibold tracking-wide transition-colors ${
+            isActiveGroup
+              ? "text-slate-300"
+              : "text-slate-500 group-hover:text-slate-400"
+          }`}
+        >
+          {group.label}
+        </span>
+      </button>
+
+      <div
+        className="overflow-hidden transition-all duration-250"
+        style={{ maxHeight: open ? "480px" : "0px", opacity: open ? 1 : 0 }}
+      >
+        <div className="ml-2 space-y-px border-l border-white/[0.05] pl-2.5 pb-1">
+          {groupItems.map((item) => (
+            <NavLinkItem key={item.to} item={item} onNavigate={onNavigate} compact />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const NavSection = ({ section, onNavigate }) => {
+  const { pathname } = useLocation();
+  const sectionItems = getSectionItems(section);
+  const isActiveSection = sectionItems.some((item) =>
+    pathMatches(pathname, item.to),
+  );
+  const [open, setOpen] = useState(isActiveSection);
+
+  useEffect(() => {
+    if (isActiveSection) {
+      setOpen(true);
+    }
+  }, [isActiveSection, pathname]);
+
+  return (
+    <div className="mb-0.5">
+      {/* Section header */}
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="group flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 transition-all hover:bg-white/[0.06]"
+      >
+        {/* Colored accent dot */}
+        <span
+          className={`h-1.5 w-1.5 rounded-full ${section.dot} opacity-70 group-hover:opacity-100 transition-opacity`}
+        />
+        <span className="flex-1 text-left text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500 group-hover:text-slate-400 transition-colors">
+          {section.title}
+        </span>
+        <span
+          className={`text-slate-600 transition-transform duration-200 group-hover:text-slate-400 ${open ? "rotate-90" : ""}`}
+        >
+          {icons.chevron}
+        </span>
+      </button>
+
+      {/* Items */}
+      <div
+        className="overflow-hidden transition-all duration-250"
+        style={{
+          maxHeight: open ? (section.groups ? "1200px" : "600px") : "0px",
+          opacity: open ? 1 : 0,
+        }}
+      >
+        <div className="ml-3 mt-0.5 space-y-px border-l border-white/[0.06] pl-3 pb-2">
+          {section.groups
+            ? section.groups.map((group) => (
+                <NavGroup
+                  key={group.id}
+                  group={group}
+                  onNavigate={onNavigate}
+                  pathname={pathname}
+                />
+              ))
+            : (section.items || []).map((item) => (
+                <NavLinkItem key={item.to} item={item} onNavigate={onNavigate} />
+              ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ─────────────────────────────────────────────────────────────────
+   MAIN LAYOUT
+───────────────────────────────────────────────────────────────── */
+const Layout = () => {
+  const { pathname } = useLocation();
+  const {
+    tenantId,
+    logout,
+    allowedDimensions,
+    createTenantIds,
+    setCreateTenants,
+    isTenantChild,
+    uiPermissions,
+    tenantRole,
+    companyRole,
+    isSuperAdmin,
+    setTenant,
+  } = useAuth();
+  const canApprovePayments =
+    companyRole === "SUPER_ADMIN" || companyRole === "GENERAL_MANAGER";
+  const { isDark, toggleTheme } = useTheme();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [dimensions, setDimensions] = useState([]);
+  const isOnboardingOnly = !isTenantChild && !allowedDimensions?.length;
+
+  const perms = Array.isArray(uiPermissions) ? uiPermissions : [];
+
+  const filteredNavigation = useMemo(() => {
+    return navigation
+      .map((section) => {
+        if (isTenantChild && section.id === "users") return null;
+
+        if (section.groups) {
+          const groups = section.groups
+            .map((group) => {
+              const items = filterNavItems(group.items || [], {
+                isTenantChild,
+                perms,
+                isSuperAdmin,
+                canApprovePayments,
+              });
+              if (!items.length) return null;
+              return { ...group, items };
+            })
+            .filter(Boolean);
+          if (!groups.length) return null;
+          return { ...section, groups };
+        }
+
+        const items = filterNavItems(section.items || [], {
+          isTenantChild,
+          perms,
+          isSuperAdmin,
+          canApprovePayments,
+        });
+        if (!items.length) return null;
+        return { ...section, items };
+      })
+      .filter(Boolean);
+  }, [isTenantChild, perms, isSuperAdmin, canApprovePayments]);
+
+  const showDashboardNav = !isTenantChild || perms.includes("dashboard");
+
+  const pageMeta = useMemo(() => {
+    if (pathname.startsWith("/raw-materials/") && pathname.endsWith("/edit")) {
+      return { title: "Edit Raw Material", eyebrow: "Inventory" };
+    }
+    if (pathname.startsWith("/products/") && pathname.endsWith("/edit")) {
+      return { title: "Edit Product", eyebrow: "Inventory" };
+    }
+    if (pathname.startsWith("/projects/") && pathname.endsWith("/edit")) {
+      return { title: "Edit Project", eyebrow: "Projects" };
+    }
+    if (pathname.startsWith("/projects/") && pathname !== "/projects/create") {
+      return { title: "Project", eyebrow: "Projects" };
+    }
+    if (pathname.startsWith("/masters/categories/") && pathname.endsWith("/edit")) {
+      return { title: "Edit Category", eyebrow: "Masters" };
+    }
+    if (pathname.startsWith("/rate-lists/") && pathname.endsWith("/edit")) {
+      return { title: "Edit Rate List", eyebrow: "Sales" };
+    }
+    if (pathname.startsWith("/production/") && pathname.endsWith("/edit")) {
+      return { title: "Edit Production", eyebrow: "Inventory" };
+    }
+    if (pathname.startsWith("/accounts/") && pathname.endsWith("/edit")) {
+      return { title: "Edit Account", eyebrow: "Accounting" };
+    }
+    if (pathname.startsWith("/purchase-invoices/") && pathname.endsWith("/edit")) {
+      return { title: "Edit Purchase Invoice", eyebrow: "Purchase" };
+    }
+    if (pathname.startsWith("/purchase-returns/") && pathname.endsWith("/edit")) {
+      return { title: "Edit Purchase Return", eyebrow: "Purchase" };
+    }
+    if (pathname.startsWith("/purchase-bank-payments/") && pathname.endsWith("/edit")) {
+      return { title: "Edit Bank Payment", eyebrow: "Bank" };
+    }
+    if (pathname.startsWith("/sales-invoices/") && pathname.endsWith("/edit")) {
+      return { title: "Edit Sales Invoice", eyebrow: "Sales" };
+    }
+    if (pathname.startsWith("/sales-orders/") && pathname.endsWith("/edit")) {
+      return { title: "Edit Sales Order", eyebrow: "Sales" };
+    }
+    if (pathname.startsWith("/sales-returns/") && pathname.endsWith("/edit")) {
+      return { title: "Edit Sales Return", eyebrow: "Sales" };
+    }
+    if (pathname.startsWith("/sales-bank-receipts/") && pathname.endsWith("/edit")) {
+      return { title: "Edit Bank Receipt", eyebrow: "Bank" };
+    }
+    if (
+      pathname.startsWith("/salesman-commission-payments/") &&
+      pathname.endsWith("/edit")
+    ) {
+      return { title: "Edit Commission Voucher", eyebrow: "Bank" };
+    }
+    if (pathname.startsWith("/expenses/") && pathname.endsWith("/edit")) {
+      return { title: "Edit Expense", eyebrow: "Accounting" };
+    }
+    if (pathname.startsWith("/journal-vouchers/") && pathname.endsWith("/edit")) {
+      return { title: "Edit Journal Voucher", eyebrow: "Accounting" };
+    }
+    if (pathname.startsWith("/bank-transfers/") && pathname.endsWith("/edit")) {
+      return { title: "Edit Bank Transfer", eyebrow: "Bank" };
+    }
+    if (pathname.startsWith("/customers/") && pathname.endsWith("/edit")) {
+      return { title: "Edit Customer", eyebrow: "Sales" };
+    }
+    if (pathname.startsWith("/salesmen/") && pathname.endsWith("/edit")) {
+      return { title: "Edit Salesman", eyebrow: "Sales" };
+    }
+    if (pathname.startsWith("/suppliers/") && pathname.endsWith("/edit")) {
+      return { title: "Edit Supplier", eyebrow: "Purchase" };
+    }
+    return pageTitles[pathname] || { title: "Workspace", eyebrow: "ERP" };
+  }, [pathname]);
+
+  useEffect(() => {
+    if (isOnboardingOnly) {
+      setDimensions([]);
+      return;
+    }
+    if (!localStorage.getItem("token")) return;
+    dimensionService
+      .list()
+      .then((items) => setDimensions(items || []))
+      .catch(() => setDimensions([]));
+  }, [isOnboardingOnly]);
+
+  useEffect(() => {
+    if (isOnboardingOnly) return;
+    const available = (
+      dimensions.length ? dimensions : allowedDimensions || []
+    )
+      .map((item) => item.code)
+      .filter(Boolean);
+    if (!available.length) return;
+    const current = (createTenantIds || []).filter((code) =>
+      available.includes(code),
+    );
+    if (current.length) {
+      if (current.join("|") !== createTenantIds.join("|")) {
+        setCreateTenants(current);
+      }
+      return;
+    }
+    setCreateTenants(available);
+  }, [
+    allowedDimensions,
+    createTenantIds,
+    dimensions,
+    isOnboardingOnly,
+    setCreateTenants,
+  ]);
+
+  const workspaceDimensions = dimensions.length
+    ? dimensions
+    : allowedDimensions || [];
+  const selectedDivision =
+    workspaceDimensions.find((item) => item.code === tenantId) ||
+    workspaceDimensions[0];
+  const selectionLabel =
+    createTenantIds.length > 1
+      ? "All divisions"
+      : selectedDivision?.name ||
+        selectedDivision?.code ||
+        tenantId;
+
+  /* ── Sidebar inner content ── */
+  const SidebarContent = () => (
+    <div className="flex h-full flex-col gap-0">
+      {/* ── Brand block ── */}
+      <div className="px-4 pt-1 pb-5">
+        <div className="flex items-center gap-3">
+          <img
+            src="/logo-side.png"
+            alt="NextGen ERP"
+            className="h-10 w-10 shrink-0 rounded-xl object-contain shadow-lg shadow-blue-900/20"
+          />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[15px] font-bold text-white leading-tight">
+              {selectionLabel}
+            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <p className="text-[10px] text-slate-500 tracking-wide">
+                NextGen ERP
+              </p>
+              {!isTenantChild ? (
+                <span className="inline-flex shrink-0 rounded-md bg-[#D4AF37]/25 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#F4E4A8] ring-1 ring-[#D4AF37]/30">
+                  {tenantRole || (isSuperAdmin ? "Super Admin" : "Manager")}
+                </span>
+              ) : (
+                <span
+                  className="inline-flex max-w-[9.5rem] truncate rounded-md bg-white/[0.08] px-2 py-0.5 text-[9px] font-semibold tracking-wide text-slate-300 ring-1 ring-white/10"
+                  title={(tenantRole || "Staff").trim() || "Staff"}
+                >
+                  {(tenantRole || "Staff").trim() || "Staff"}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-4 h-px bg-gradient-to-r from-white/0 via-white/[0.08] to-white/0" />
+
+      {/* ── Dashboard link ── */}
+      <div className="mt-3 px-2">
+        {isOnboardingOnly ? (
+          <NavLink
+            to="/users/configure/create"
+            onClick={() => setMobileOpen(false)}
+            className={({ isActive }) =>
+              `flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-semibold transition-all ${
+                isActive
+                  ? "bg-white/[0.1] text-white"
+                  : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-200"
+              }`
+            }
+          >
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-500/20 text-blue-300">
+              {icons.users}
+            </span>
+            Create Company
+          </NavLink>
+        ) : showDashboardNav ? (
+          <NavLink
+            to="/"
+            end
+            onClick={() => setMobileOpen(false)}
+            className={({ isActive }) =>
+              `flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-semibold transition-all ${
+                isActive
+                  ? "bg-white/[0.1] text-white"
+                  : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-200"
+              }`
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <span
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                    isActive ? "bg-blue-500/20 text-blue-300" : "text-slate-500"
+                  }`}
+                >
+                  {icons.dashboard}
+                </span>
+                <span>Dashboard</span>
+                {isActive && (
+                  <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#D4AF37]" />
+                )}
+              </>
+            )}
+          </NavLink>
+        ) : null}
+      </div>
+
+      {/* ── Nav sections ── */}
+      {!isOnboardingOnly && (
+        <nav className="mt-3 flex-1 overflow-y-auto px-2 pb-2 scrollbar-thin">
+          {filteredNavigation.map((section) => (
+            <NavSection
+              key={section.id}
+              section={section}
+              onNavigate={() => setMobileOpen(false)}
+            />
+          ))}
+        </nav>
+      )}
+
+      {/* ── Footer ── */}
+      <div className="mt-auto px-3 pb-4 pt-3">
+        <div className="mx-1 mb-3 h-px bg-gradient-to-r from-white/0 via-white/[0.07] to-white/0" />
+        <button
+          onClick={logout}
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.04] py-2 text-[13px] font-semibold text-slate-400 transition-all hover:bg-white/[0.08] hover:text-slate-200"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-4 w-4"
+          >
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          Sign out
+        </button>
+      </div>
+    </div>
+  );
+
+  /* ── Initials from tenant or user ── */
+  const initials = (selectionLabel || tenantId || "?")
+    .slice(0, 1)
+    .toUpperCase();
+
+  return (
+    <div className="min-h-screen bg-[#f7f5ef] dark:bg-[#081628]">
+      {/* ═══════════════════════════════════════════
+          SIDEBAR
+      ═══════════════════════════════════════════ */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 w-[220px] transform transition-transform duration-300 ease-out lg:translate-x-0 ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        {/* Glass-dark sidebar surface */}
+        <div className="flex h-full flex-col bg-[#0B1F3A] border-r border-[#D4AF37]/15">
+          {/* Close button — mobile only */}
+          <div className="absolute right-3 top-3 lg:hidden">
+            <button
+              type="button"
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 hover:bg-white/5 hover:text-slate-300 transition-colors"
+              onClick={() => setMobileOpen(false)}
+            >
+              {icons.close}
+            </button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto pt-4">
+            <SidebarContent />
+          </div>
+        </div>
+      </aside>
+
+      {/* Mobile backdrop */}
+      {mobileOpen && (
+        <button
+          type="button"
+          aria-label="Close menu"
+          className="fixed inset-0 z-30 bg-black/50 backdrop-blur-sm lg:hidden"
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
+
+      {/* ═══════════════════════════════════════════
+          MAIN AREA
+      ═══════════════════════════════════════════ */}
+      <div className="lg:pl-[220px]">
+        {/* ── TOP BAR ── */}
+        <header className="sticky top-0 z-20 border-b border-slate-200/60 bg-white/80 shadow-[0_1px_0_0_rgba(0,0,0,0.04)] backdrop-blur-xl dark:border-slate-700/60 dark:bg-slate-900/85 dark:shadow-[0_1px_0_0_rgba(255,255,255,0.04)]">
+          {/* Primary row */}
+          <div className="flex items-center gap-3 px-4 py-2.5 lg:px-6">
+            {/* Hamburger — mobile */}
+            <button
+              type="button"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 lg:hidden"
+              onClick={() => setMobileOpen(true)}
+            >
+              {icons.menu}
+            </button>
+
+            {/* Page identity */}
+            <div className="min-w-0 shrink-0 max-w-[40%] hidden sm:block">
+              <div className="flex items-baseline gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#B8942A]">
+                  {pageMeta.eyebrow}
+                </span>
+                <span className="text-slate-300 text-xs">·</span>
+                <h1 className="truncate text-[15px] font-bold text-slate-800 dark:text-slate-100">
+                  {pageMeta.title}
+                </h1>
+              </div>
+            </div>
+
+            <GlobalSearch />
+
+            {workspaceDimensions.length > 0 ? (
+              <label className="hidden min-w-[180px] items-center gap-2 sm:flex">
+                <span className="sr-only">Division</span>
+                <select
+                  className="h-8 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 shadow-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+                  value={
+                    createTenantIds.length > 1
+                      ? "ALL"
+                      : tenantId || workspaceDimensions[0]?.code || ""
+                  }
+                  onChange={(event) => {
+                    const next = event.target.value;
+                    if (next === "ALL") {
+                      const codes = workspaceDimensions.map((item) => item.code).filter(Boolean);
+                      setCreateTenants(codes);
+                      if (!codes.includes(tenantId) && codes[0]) setTenant(codes[0]);
+                    } else {
+                      setTenant(next);
+                      setCreateTenants([next]);
+                    }
+                    window.location.reload();
+                  }}
+                >
+                  {workspaceDimensions.length > 1 ? (
+                    <option value="ALL">All divisions</option>
+                  ) : null}
+                  {workspaceDimensions.map((item) => (
+                    <option key={item.code} value={item.code}>
+                      {item.name || item.code}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+
+            {/* Right actions */}
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={
+                  isDark ? "Switch to light mode" : "Switch to dark mode"
+                }
+                title={isDark ? "Light mode" : "Dark mode"}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+              >
+                {isDark ? icons.sun : icons.moon}
+              </button>
+
+              {/* Avatar */}
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#0B1F3A] to-[#1d4474] text-[11px] font-bold text-[#F4E4A8] shadow-sm ring-1 ring-[#D4AF37]/40">
+                {initials}
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {/* ── Page content ── */}
+        <main className="px-3 py-5 sm:px-5 lg:px-7 lg:py-6">
+          <div className="mx-auto max-w-[1600px]">
+            <Outlet />
+          </div>
+        </main>
+
+        <footer className="border-t border-slate-200/60 px-4 py-4 dark:border-slate-700/60 lg:px-6">
+          <p className="text-center text-xs text-slate-500 dark:text-slate-400">
+            © {new Date().getFullYear()} NextGen ERP — NextGen Engineering Works
+            and AL ABBAS Engineering and Steel Craft
+          </p>
+        </footer>
+      </div>
+    </div>
+  );
+};
+
+export default Layout;

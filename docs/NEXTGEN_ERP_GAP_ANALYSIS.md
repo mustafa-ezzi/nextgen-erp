@@ -1,0 +1,126 @@
+# NextGen ERP — What’s Made, What’s Missing, How We’ll Build It
+
+**Date:** 26 December 2026  
+**Current product:** NextGen ERP (built on the existing trading / manufacturing ERP)  
+**Target:** NextGen ERP for NextGen Engineering Works + AL ABBAS
+
+**Standing:** about **63%** of the NextGen brief. Phase 0, Phase 1, Phase 2, Phase 3, Phase 4, and Phase 5 are in place.
+
+The existing app already does accounts, multi-company ledgers, sales, purchases, inventory, and financial reports.  
+The new ERP needs quotations, HR, and client portal on top of that.
+
+Brief Section 8 lists GRN, payment approvals, and role checks as already done. Payment approvals and GRN are now implemented.
+
+---
+
+## 1. What’s made
+
+| Area | What exists today |
+| --- | --- |
+| Platform | Django + React, login (email/password), PostgreSQL, Railway |
+| Companies | NextGen Engineering Works and AL ABBAS, with separate ledgers and a division switcher |
+| Identity | NextGen ERP name, navy + gold UI, parent organisation |
+| Roles | Super Admin, General Manager, Department Manager, Employee. Super Admin assignment with confirmation and audit |
+| Accounts & Finance | Chart of accounts, cash/bank, expenses, journals, GL, balance sheet, P&L, trial balance, cash flow |
+| Payments | Payment request → Super Admin / GM approval → voucher → journal. Existing bank payments and receipts still post directly |
+| Sales | Customers, sales orders, invoices, returns, receipts, delivery challan print. Invoices can be linked to a project |
+| Purchase | Suppliers, purchase invoices, returns, supplier payments |
+| Procurement | Purchase request → Super Admin / GM approval → RFQ → PO → goods receiving. Only accepted GRN quantity increases stock. Receiving creates the supplier bill and purchase journal. Staff cannot approve. Existing direct purchase invoices still post stock. Purchase requests can be linked to a project |
+| Inventory | Items, categories, units, warehouses, stock qty, valuation, item ledger, opening stock, production |
+| Inventory ops | Central warehouse and project stores. Transfers `TRF-#####`, material issues `ISS-#####`, authorized adjustments `ADJ-#####`. Super Admin / GM approve adjustments; staff cannot approve own. Low-stock alerts and stock history. Material issues post to a project and feed project cost |
+| Projects | Create/manage projects `PRJ-#####`, project manager and site team, budget lines, estimated cost, expenses, stages, daily site updates. Photos upload to Cloudflare R2; the database stores the public image URL. Profitability on each project: budget vs actual vs billed |
+| Reports | Financial, aging, sales, inventory reports. Separate and combined company view. Approved payment vouchers and GRN supplier bills appear in day book, GL, cash flow, expense analysis |
+| Settings | Staff users, module permissions, activity log |
+| Dashboard | Sales, profit, purchases, receivables, payables, charts |
+| Documents | Auto numbers for invoices, orders, receipts, payment docs, payment requests `PR-#####`, payment vouchers `PV-#####`, purchase requests `PREQ-#####`, RFQs `RFQ-#####`, purchase orders `PO-#####`, goods receipts `GRN-#####`, GRN supplier bills `PINV-#####`, stock transfers `TRF-#####`, material issues `ISS-#####`, stock adjustments `ADJ-#####`, projects `PRJ-#####`. Print layouts exist |
+
+---
+
+## 2. What’s not made
+
+| Area | What’s missing |
+| --- | --- |
+| Roles | Department Manager limits beyond module permissions |
+| Dashboard | Projects, pending approvals, procurement, inventory alerts, notifications |
+| Sales CRM | Enquiries, leads, quotations, revisions, negotiation, quotation approval |
+| HR | Employee profiles, attendance, leave, payroll, allowances, deductions, salary slips |
+| Client portal | Client login (email + SMS OTP), own project view, photos, progress, quotations, documents, in-app notifications |
+| Reports | Consolidated project profitability, procurement pipeline, payroll, approval/audit, Super Admin consolidated pack |
+| Documents | Auto quotation, PO, delivery challan numbers, salary slips, NextGen letterhead. PO and GRN numbers exist; branded PO print is still missing |
+
+Photo upload is built. Live site photos still need the Cloudflare R2 bucket name, public URL, account ID, access key, and secret on the server.
+
+---
+
+## 3. How we’ll build it
+
+Keep finance, ledgers, customers, suppliers, invoices, stock balances, and reports. Add the missing NextGen modules around them. Do not start a new ERP from zero.
+
+### Phase 0 — Identity and setup *(done)*
+- Rename CoreLedger to NextGen ERP
+- Apply navy + gold UI
+- Change companies from SAMS / AM to NextGen / AL ABBAS
+- Fix production secrets and security basics
+
+### Phase 1 — Roles and access *(done)*
+- Add Super Admin, GM, Department Manager, Employee
+- Restrict users to their division
+- Super Admin can assign Super Admin, with confirmation and audit
+- Enforce permissions on the server, not only in the UI
+
+### Phase 2 — Payment approvals *(done)*
+- Staff create a payment request
+- Super Admin or GM approves (cannot approve own request)
+- System issues voucher, posts journal, shows in reports
+
+### Phase 3 — Procurement and goods receiving *(done)*
+- Purchase request → approval → RFQ → PO → goods receiving
+- Only accepted quantity increases stock
+- Purchase invoice becomes the supplier bill after receiving
+
+### Phase 4 — Inventory operations *(done)*
+- Central warehouse + project stores
+- Material issue to project, transfers, authorized adjustments
+- Low-stock alerts and full stock history
+
+### Phase 5 — Projects *(done)*
+- Project, team, budget, expenses, stages, daily updates, photos
+- Material usage feeds project cost
+- Profitability: budget vs actual vs billed
+- Site photos go to Cloudflare R2; only the public image URL is saved in the database
+
+### Phase 6 — Sales and quotations
+- Enquiry → quotation → revision / negotiation → approval → sales order → project
+- Auto quotation numbers and branded quotation print
+
+### Phase 7 — HR and payroll
+- Employee profile linked to login
+- Attendance, leave, payroll, slips
+- Payroll posts to the finance ledger
+
+### Phase 8 — Client portal
+- Client sees only their own projects
+- Login by email/password or mobile SMS OTP
+- Photos, progress, quotations, documents, in-app notifications
+
+### Phase 9 — Dashboard, reports, documents
+- Dashboard shows projects, approvals, stock, notifications
+- Add missing reports and Super Admin consolidated pack
+- Auto numbers and NextGen print for all official documents
+
+### Phase 10 — Test and go live
+- Test the three main flows:
+  1. Project → budget → purchase → receiving → issue → costing
+  2. Enquiry → quotation → order → project → client progress → payment
+  3. Payment request → approval → voucher → accounts → reports
+- Security, mobile, and live deployment check
+
+---
+
+## 4. Simple picture
+
+**Keep:** finance, multi-company ledgers, customers/suppliers, invoices, stock, reports, login shell.
+
+**Build:** quotations, HR, client portal.
+
+**Result:** one NextGen ERP that runs daily work for NextGen Engineering Works and AL ABBAS, with separate ledgers and proper approvals.

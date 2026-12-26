@@ -1,0 +1,288 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --navy: #0b1f3a;
+  --gold: #d4af37;
+  --gold-soft: #e8c547;
+  --app-bg:
+    radial-gradient(circle at top left, rgba(212, 175, 55, 0.12), transparent 28%),
+    radial-gradient(circle at 85% 15%, rgba(11, 31, 58, 0.08), transparent 24%),
+    linear-gradient(180deg, #f7f5ef 0%, #eef1f6 100%);
+  --panel: rgba(255, 255, 255, 0.88);
+  --panel-strong: rgba(255, 255, 255, 0.96);
+  --ink: #0b1f3a;
+  --muted: #5b6778;
+  --line: rgba(11, 31, 58, 0.12);
+  --brand: #d4af37;
+  --brand-soft: rgba(212, 175, 55, 0.16);
+}
+
+.dark {
+  color-scheme: dark;
+  --app-bg:
+    radial-gradient(circle at top left, rgba(212, 175, 55, 0.1), transparent 28%),
+    radial-gradient(circle at 85% 15%, rgba(232, 197, 71, 0.06), transparent 24%),
+    linear-gradient(180deg, #0b1f3a 0%, #081628 100%);
+  --panel: rgba(14, 36, 64, 0.9);
+  --panel-strong: rgba(14, 36, 64, 0.96);
+  --ink: #f8f5ec;
+  --muted: #c5c0b2;
+  --line: rgba(212, 175, 55, 0.18);
+  --brand: #e8c547;
+  --brand-soft: rgba(232, 197, 71, 0.2);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  background: var(--app-bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+*::selection {
+  background: rgba(212, 175, 55, 0.28);
+}
+
+.dark *::selection {
+  background: rgba(232, 197, 71, 0.32);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.55);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.65);
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+
+@keyframes purchase-invoice-due-blink-light {
+  0%,
+  100% {
+    background-color: rgba(254, 226, 226, 0.92);
+  }
+  50% {
+    background-color: rgba(252, 165, 165, 0.65);
+  }
+}
+
+@keyframes purchase-invoice-due-blink-dark {
+  0%,
+  100% {
+    background-color: rgba(127, 29, 29, 0.55);
+  }
+  50% {
+    background-color: rgba(185, 28, 28, 0.35);
+  }
+}
+
+.invoice-due-alert-row {
+  animation: purchase-invoice-due-blink-light 1.15s ease-in-out infinite;
+}
+
+.dark .invoice-due-alert-row {
+  animation: purchase-invoice-due-blink-dark 1.15s ease-in-out infinite;
+}
+
+.invoice-due-alert-row > td {
+  background-color: transparent;
+}
+
+@layer components {
+  .theme-surface {
+    @apply rounded-[28px] border border-white/70 bg-white/85 text-slate-800 shadow-[0_24px_80px_-40px_rgba(15,23,42,0.45)] backdrop-blur-xl dark:border-slate-700 dark:bg-slate-800/90 dark:text-slate-100 dark:shadow-[0_24px_80px_-40px_rgba(0,0,0,0.55)];
+  }
+
+  .theme-input {
+    @apply w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-4 focus:ring-blue-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-blue-900/40;
+  }
+
+  .theme-table-head {
+    @apply border-b border-slate-100 bg-slate-50 text-left dark:border-slate-700 dark:bg-slate-900/60;
+  }
+
+  .theme-table-row {
+    @apply bg-white transition-colors hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700/50;
+  }
+}
+
+/* Fallback overrides for pages using light-only utility classes */
+.dark :where(.text-slate-900, .text-slate-800) {
+  color: rgb(241 245 249);
+}
+
+.dark :where(.text-slate-700) {
+  color: rgb(226 232 240);
+}
+
+.dark :where(.text-slate-600) {
+  color: rgb(203 213 225);
+}
+
+.dark :where(.text-slate-500) {
+  color: rgb(148 163 184);
+}
+
+.dark :where(.text-slate-400) {
+  color: rgb(100 116 139);
+}
+
+.dark :where(.bg-white, .bg-white\/80, .bg-white\/85, .bg-white\/90, .bg-white\/92) {
+  background-color: rgb(30 41 59);
+}
+
+.dark :where(.bg-slate-50, .bg-slate-50\/80, .bg-slate-50\/60) {
+  background-color: rgb(15 23 42 / 0.65);
+}
+
+.dark :where(.bg-slate-100) {
+  background-color: rgb(30 41 59);
+}
+
+.dark :where(.border-slate-100, .border-slate-200, .border-slate-200\/60, .border-white\/70) {
+  border-color: rgb(51 65 85);
+}
+
+.dark :where(.divide-slate-100 > :not(:last-child)) {
+  border-color: rgb(51 65 85);
+}
+
+.dark :where(.hover\:bg-slate-50:hover) {
+  background-color: rgb(51 65 85 / 0.5);
+}
+
+.dark :where(.hover\:bg-slate-100:hover) {
+  background-color: rgb(51 65 85);
+}
+
+.dark :where(input, select, textarea):not([class*="dark:"]) {
+  background-color: rgb(30 41 59);
+  border-color: rgb(71 85 105);
+  color: rgb(241 245 249);
+}
+
+.dark :where(input, select, textarea)::placeholder {
+  color: rgb(100 116 139);
+}
+
+.dark :where(thead) {
+  background-color: rgb(15 23 42 / 0.65);
+}
+
+.dark :where(table tbody tr) {
+  background-color: rgb(30 41 59);
+}
+
+.dark :where(table tbody tr:hover) {
+  background-color: rgb(51 65 85 / 0.5);
+}
+
+.dark :where(.bg-\[\#f4f6f9\]) {
+  background-color: rgb(2 6 23);
+}
+
+.dark :where(.bg-rose-50, .bg-rose-50\/90) {
+  background-color: rgb(76 5 25 / 0.45);
+  color: rgb(253 164 175);
+}
+
+.dark :where(.bg-blue-50) {
+  background-color: rgb(23 37 84 / 0.45);
+}
+
+.dark :where(.text-blue-700) {
+  color: rgb(147 197 253);
+}
+
+.dark :where(.text-rose-700, .text-rose-600) {
+  color: rgb(253 164 175);
+}
+
+.dark :where(.text-emerald-700) {
+  color: rgb(110 231 183);
+}
+
+.dark :where(.text-violet-700) {
+  color: rgb(196 181 253);
+}
+
+.dark :where(.border-blue-200) {
+  border-color: rgb(30 58 138);
+}
+
+.dark :where(.border-rose-200) {
+  border-color: rgb(127 29 29);
+}
+
+.dark :where(.border-violet-200) {
+  border-color: rgb(91 33 182);
+}
+
+.dark :where(.border-emerald-200) {
+  border-color: rgb(6 78 59);
+}
+
+@keyframes order-pending-blink {
+  0%,
+  100% {
+    background-color: rgb(254 226 226 / 0.35);
+  }
+  50% {
+    background-color: rgb(254 202 202 / 0.9);
+  }
+}
+
+.dark .order-pending-blink {
+  animation: order-pending-blink-dark 1.2s ease-in-out infinite;
+}
+
+.order-pending-blink {
+  animation: order-pending-blink 1.2s ease-in-out infinite;
+}
+
+@keyframes order-pending-blink-dark {
+  0%,
+  100% {
+    background-color: rgb(127 29 29 / 0.25);
+  }
+  50% {
+    background-color: rgb(185 28 28 / 0.55);
+  }
+}
