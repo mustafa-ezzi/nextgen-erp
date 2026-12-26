@@ -39,7 +39,6 @@ const GetAllCustomer = () => {
       accountLabel="Receivable Account"
       accountOptions={accountOptions}
       loadingAccounts={loadingAccounts}
-      searchOnTable
     />
   );
 };

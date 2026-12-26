@@ -68,7 +68,6 @@ const PartyCrudPage = ({
   loadingAccounts = false,
   autoControlAccount = false,
   controlAccountHint = "",
-  searchOnTable = false,
 }) => {
   const navigate = useNavigate();
   const { id: routeId } = useParams();
@@ -751,7 +750,7 @@ const PartyCrudPage = ({
                 ) : null}
               </div>
               <div className="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
-                {searchOnTable ? null : searchControls}
+                {searchControls}
                 {isListView && basePath ? (
                   <Link to={`${basePath}/create`}>
                     <Button type="button">Create {singularTitle}</Button>
@@ -776,37 +775,14 @@ const PartyCrudPage = ({
             </div>
           </Card>
 
-          {searchOnTable ? (
-            <Card className="overflow-hidden p-0">
-              <div className="flex flex-col gap-2 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center">
-                {searchControls}
-              </div>
-              {loading ? (
-                <div className="flex min-h-32 items-center justify-center px-5 py-8 text-sm font-medium text-slate-500">
-                  Loading data...
-                </div>
-              ) : error ? (
-                <div className="px-5 py-8 text-sm font-medium text-rose-700">
-                  {error}
-                </div>
-              ) : records.length === 0 ? (
-                <div className="flex min-h-32 items-center justify-center px-5 py-8 text-sm font-medium text-slate-500">
-                  {`No ${title.toLowerCase()} found`}
-                </div>
-              ) : (
-                recordsTable
-              )}
-            </Card>
-          ) : (
-            <StateView
-              loading={loading}
-              error={error}
-              isEmpty={!loading && !error && records.length === 0}
-              emptyMessage={`No ${title.toLowerCase()} found`}
-            >
-              <Card className="overflow-hidden p-0">{recordsTable}</Card>
-            </StateView>
-          )}
+          <StateView
+            loading={loading}
+            error={error}
+            isEmpty={!loading && !error && records.length === 0}
+            emptyMessage={`No ${title.toLowerCase()} found`}
+          >
+            <Card className="overflow-hidden p-0">{recordsTable}</Card>
+          </StateView>
 
           {partyType ? (
             <Card className="space-y-4">
