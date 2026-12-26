@@ -68,6 +68,7 @@ const PartyCrudPage = ({
   loadingAccounts = false,
   autoControlAccount = false,
   controlAccountHint = "",
+  searchOnTable = false,
 }) => {
   const navigate = useNavigate();
   const { id: routeId } = useParams();
@@ -456,6 +457,136 @@ const PartyCrudPage = ({
 
   const showForm = isFormView || isCombinedView;
   const showList = isListView || isCombinedView;
+  const searchControls = (
+    <>
+      <input
+        className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-4 focus:ring-blue-100 sm:w-72"
+        placeholder={`Search ${title.toLowerCase()}`}
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            loadRecords(1, search);
+          }
+        }}
+      />
+      <Button variant="secondary" onClick={() => loadRecords(1, search)}>
+        Search
+      </Button>
+    </>
+  );
+
+  const recordsTable = (
+    <>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[1080px] text-sm">
+          <thead className="bg-[linear-gradient(180deg,#edf4ff,#e1ebff)] text-left">
+            <tr>
+              {[
+                ["Name", "name"],
+                ["Business Name", "businessName"],
+                ["Email", "email"],
+                ["Phone", "phone"],
+                ["Account", "account"],
+                ["Address", "address"],
+              ].map(([label, key]) => (
+                <SortableHeader
+                  key={key}
+                  className="px-5 py-4 font-bold text-slate-700"
+                  label={label}
+                  sortKey={key}
+                  sortConfig={sortConfig}
+                  onSort={handleSort}
+                />
+              ))}
+              <th className="px-5 py-4 text-right font-bold text-slate-700">
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {records.map((record) => (
+              <tr
+                key={record.id}
+                className="border-t border-slate-100 bg-white/80 transition hover:bg-blue-50/50"
+              >
+                <td className="px-5 py-4 font-medium text-slate-700">
+                  {record.name}
+                </td>
+                <td className="px-5 py-4 text-slate-600">
+                  {record.business_name}
+                </td>
+                <td className="px-5 py-4 text-slate-600">
+                  {record.email || "-"}
+                </td>
+                <td className="px-5 py-4 text-slate-600">
+                  {record.phone_number}
+                </td>
+                <td className="px-5 py-4 text-slate-600">
+                  {record.account && accountMap[record.account]
+                    ? formatAccountLabel(accountMap[record.account]).trim()
+                    : "-"}
+                </td>
+                <td className="px-5 py-4 text-slate-600">
+                  {record.address}
+                </td>
+                <td className="px-5 py-4 text-right">
+                  <div className="flex justify-end gap-2">
+                    <IconButton
+                      icon="edit"
+                      label={`Edit ${singularTitle}`}
+                      onClick={() => onEdit(record.id)}
+                    />
+                    <IconButton
+                      icon="delete"
+                      label={`Delete ${singularTitle}`}
+                      onClick={() => setDeleteId(record.id)}
+                    />
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="flex flex-col gap-3 border-t border-slate-100 px-5 py-4 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+        <span className="text-center sm:text-left">
+          {total} total records
+        </span>
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-end">
+          <PageSizeSelect
+            value={limit}
+            onChange={(nextLimit) => {
+              setLimit(nextLimit);
+              loadRecords(1, search, nextLimit);
+            }}
+            disabled={loading}
+          />
+          <Button
+            variant="secondary"
+            type="button"
+            disabled={page <= 1}
+            onClick={() => loadRecords(page - 1, search)}
+          >
+            Prev
+          </Button>
+          <span className="font-semibold text-slate-700">
+            Page {page} / {totalPages}
+          </span>
+          <Button
+            variant="secondary"
+            type="button"
+            disabled={page >= totalPages}
+            onClick={() => loadRecords(page + 1, search)}
+          >
+            Next
+          </Button>
+        </div>
+      </div>
+    </>
+  );
 
   const formCard = showForm ? (
     <Card>
@@ -620,21 +751,7 @@ const PartyCrudPage = ({
                 ) : null}
               </div>
               <div className="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
-                <input
-                  className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-4 focus:ring-blue-100 sm:w-72"
-                  placeholder={`Search ${title.toLowerCase()}`}
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") {
-                      event.preventDefault();
-                      loadRecords(1, search);
-                    }
-                  }}
-                />
-                <Button variant="secondary" onClick={() => loadRecords(1, search)}>
-                  Search
-                </Button>
+                {searchOnTable ? null : searchControls}
                 {isListView && basePath ? (
                   <Link to={`${basePath}/create`}>
                     <Button type="button">Create {singularTitle}</Button>
@@ -659,121 +776,37 @@ const PartyCrudPage = ({
             </div>
           </Card>
 
-          <StateView
-            loading={loading}
-            error={error}
-            isEmpty={!loading && !error && records.length === 0}
-            emptyMessage={`No ${title.toLowerCase()} found`}
-          >
+          {searchOnTable ? (
             <Card className="overflow-hidden p-0">
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[1080px] text-sm">
-                  <thead className="bg-[linear-gradient(180deg,#edf4ff,#e1ebff)] text-left">
-                    <tr>
-                      {[
-                        ["Name", "name"],
-                        ["Business Name", "businessName"],
-                        ["Email", "email"],
-                        ["Phone", "phone"],
-                        ["Account", "account"],
-                        ["Address", "address"],
-                      ].map(([label, key]) => (
-                        <SortableHeader
-                          key={key}
-                          className="px-5 py-4 font-bold text-slate-700"
-                          label={label}
-                          sortKey={key}
-                          sortConfig={sortConfig}
-                          onSort={handleSort}
-                        />
-                      ))}
-                      <th className="px-5 py-4 text-right font-bold text-slate-700">
-                        Actions
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {records.map((record) => (
-                      <tr
-                        key={record.id}
-                        className="border-t border-slate-100 bg-white/80 transition hover:bg-blue-50/50"
-                      >
-                        <td className="px-5 py-4 font-medium text-slate-700">
-                          {record.name}
-                        </td>
-                        <td className="px-5 py-4 text-slate-600">
-                          {record.business_name}
-                        </td>
-                        <td className="px-5 py-4 text-slate-600">
-                          {record.email || "-"}
-                        </td>
-                        <td className="px-5 py-4 text-slate-600">
-                          {record.phone_number}
-                        </td>
-                        <td className="px-5 py-4 text-slate-600">
-                          {record.account && accountMap[record.account]
-                            ? formatAccountLabel(accountMap[record.account]).trim()
-                            : "-"}
-                        </td>
-                        <td className="px-5 py-4 text-slate-600">
-                          {record.address}
-                        </td>
-                        <td className="px-5 py-4 text-right">
-                          <div className="flex justify-end gap-2">
-                            <IconButton
-                              icon="edit"
-                              label={`Edit ${singularTitle}`}
-                              onClick={() => onEdit(record.id)}
-                            />
-                            <IconButton
-                              icon="delete"
-                              label={`Delete ${singularTitle}`}
-                              onClick={() => setDeleteId(record.id)}
-                            />
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="flex flex-col gap-2 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center">
+                {searchControls}
               </div>
-
-              <div className="flex flex-col gap-3 border-t border-slate-100 px-5 py-4 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-                <span className="text-center sm:text-left">
-                  {total} total records
-                </span>
-                <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-end">
-                  <PageSizeSelect
-                    value={limit}
-                    onChange={(nextLimit) => {
-                      setLimit(nextLimit);
-                      loadRecords(1, search, nextLimit);
-                    }}
-                    disabled={loading}
-                  />
-                  <Button
-                    variant="secondary"
-                    type="button"
-                    disabled={page <= 1}
-                    onClick={() => loadRecords(page - 1, search)}
-                  >
-                    Prev
-                  </Button>
-                  <span className="font-semibold text-slate-700">
-                    Page {page} / {totalPages}
-                  </span>
-                  <Button
-                    variant="secondary"
-                    type="button"
-                    disabled={page >= totalPages}
-                    onClick={() => loadRecords(page + 1, search)}
-                  >
-                    Next
-                  </Button>
+              {loading ? (
+                <div className="flex min-h-32 items-center justify-center px-5 py-8 text-sm font-medium text-slate-500">
+                  Loading data...
                 </div>
-              </div>
+              ) : error ? (
+                <div className="px-5 py-8 text-sm font-medium text-rose-700">
+                  {error}
+                </div>
+              ) : records.length === 0 ? (
+                <div className="flex min-h-32 items-center justify-center px-5 py-8 text-sm font-medium text-slate-500">
+                  {`No ${title.toLowerCase()} found`}
+                </div>
+              ) : (
+                recordsTable
+              )}
             </Card>
-          </StateView>
+          ) : (
+            <StateView
+              loading={loading}
+              error={error}
+              isEmpty={!loading && !error && records.length === 0}
+              emptyMessage={`No ${title.toLowerCase()} found`}
+            >
+              <Card className="overflow-hidden p-0">{recordsTable}</Card>
+            </StateView>
+          )}
 
           {partyType ? (
             <Card className="space-y-4">
