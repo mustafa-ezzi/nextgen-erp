@@ -203,6 +203,7 @@ MASTER_LOOKUP_KEYS = (
     "procurement",
     "inventory_ops",
     "projects",
+    "sales_crm",
 )
 
 
@@ -1377,6 +1378,7 @@ class BasePartyViewSet(UnpaginatedOptionsMixin, viewsets.ModelViewSet):
                         "procurement",
                         "sales_bank_receipts",
                         "purchase_bank_payments",
+                        "sales_crm",
                     ),
                 )()
             ]
@@ -1551,6 +1553,7 @@ class SalesmanViewSet(SharedMasterViewSet):
         "sales_invoices",
         "sales_orders",
         "sales_returns",
+        "sales_crm",
         "reports_salesman",
         "reports_sales",
     )
@@ -1581,6 +1584,8 @@ class WarehouseViewSet(UnpaginatedOptionsMixin, viewsets.ModelViewSet):
                 "inventory_ops",
                 "projects",
                 "sales_invoices",
+                "sales_orders",
+                "sales_crm",
                 "reports_inventory",
             ),
         )

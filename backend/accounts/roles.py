@@ -74,6 +74,10 @@ def can_approve_purchases(user):
     return resolve_company_role(user) in FULL_ACCESS_ROLES
 
 
+def can_approve_quotations(user):
+    return resolve_company_role(user) in FULL_ACCESS_ROLES
+
+
 def apply_role_defaults(user, role):
     role = (role or "").strip().upper()
     if role not in COMPANY_ROLES:
@@ -94,6 +98,7 @@ def company_role_payload(user):
         "can_manage_users": can_manage_company_users(user),
         "can_approve_payments": can_approve_payments(user),
         "can_approve_purchases": can_approve_purchases(user),
+        "can_approve_quotations": can_approve_quotations(user),
         "home_division": getattr(home, "code", None) or "",
         "is_tenant_child": is_limited_staff(user),
     }

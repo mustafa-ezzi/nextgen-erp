@@ -87,6 +87,10 @@ Warehouses can be a central store or a project store.
 6. Sales
 --------
 Sales menu:
+- Enquiries: capture a customer or prospect request (`ENQ-#####`)
+- Quotations: price the work (`QT-#####`), add negotiation notes, revise, print
+- Super Admin or GM approves a quotation. You cannot approve your own
+- Convert an approved quotation to a sales order, then create the project
 - Customers, Salesmen
 - Orders, then Invoices (optional project link)
 - Returns
@@ -132,6 +136,10 @@ Pick one company or All divisions before running a combined view.
 
 10. Typical daily flow
 ----------------------
+Sales job:
+  Enquiry -> quotation -> negotiate / revise -> Super Admin / GM approval
+  -> sales order -> project -> site progress -> invoice -> payment
+
 Project job:
   Create project -> purchase request -> approve -> RFQ -> PO -> GRN
   -> material issue to project -> site update / expense / photo
@@ -146,4 +154,4 @@ Stock correction:
 
 Not in this version yet
 -----------------------
-Quotations / CRM, HR and payroll, client portal, and the full Super Admin report pack.
+HR and payroll, client portal, and the full Super Admin report pack.

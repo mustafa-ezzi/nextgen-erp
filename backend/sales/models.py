@@ -33,6 +33,13 @@ class SalesOrder(BaseModel):
     )
     salesman_commission_rate = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     salesman_commission_amount = models.DecimalField(max_digits=14, decimal_places=4, default=0)
+    project = models.ForeignKey(
+        "projects.Project",
+        on_delete=models.SET_NULL,
+        related_name="sales_orders",
+        null=True,
+        blank=True,
+    )
 
     class Meta:
         constraints = [
@@ -421,3 +428,189 @@ class SalesmanCommissionPaymentLine(BaseModel):
 
     def __str__(self):
         return f"{self.payment_id}:{self.sales_invoice_id or self.receipt_line_id}"
+
+
+class SalesEnquiry(BaseModel):
+    class Status(models.TextChoices):
+        OPEN = "OPEN", "Open"
+        QUOTED = "QUOTED", "Quoted"
+        WON = "WON", "Won"
+        LOST = "LOST", "Lost"
+        CANCELLED = "CANCELLED", "Cancelled"
+
+    enquiry_number = models.CharField(max_length=50)
+    date = models.DateField()
+    title = models.CharField(max_length=255)
+    customer = models.ForeignKey(
+        Customer,
+        on_delete=models.PROTECT,
+        related_name="sales_enquiries",
+        null=True,
+        blank=True,
+    )
+    prospect_name = models.CharField(max_length=255, blank=True, default="")
+    prospect_business_name = models.CharField(max_length=255, blank=True, default="")
+    prospect_phone = models.CharField(max_length=50, blank=True, default="")
+    prospect_email = models.EmailField(blank=True, default="")
+    prospect_address = models.TextField(blank=True, default="")
+    source = models.CharField(max_length=100, blank=True, default="")
+    remarks = models.TextField(blank=True, default="")
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.OPEN)
+    created_by = models.ForeignKey(
+        "accounts.User",
+        on_delete=models.PROTECT,
+        related_name="created_sales_enquiries",
+    )
+
+    class Meta:
+        ordering = ["-date", "-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["tenant_id", "enquiry_number"],
+                condition=models.Q(deleted_at__isnull=True),
+                name="unique_active_sales_enquiry_number_per_tenant",
+            )
+        ]
+
+    def __str__(self):
+        return self.enquiry_number
+
+
+class SalesQuotation(BaseModel):
+    class Status(models.TextChoices):
+        DRAFT = "DRAFT", "Draft"
+        PENDING_APPROVAL = "PENDING_APPROVAL", "Pending approval"
+        NEGOTIATING = "NEGOTIATING", "Negotiating"
+        APPROVED = "APPROVED", "Approved"
+        REJECTED = "REJECTED", "Rejected"
+        CONVERTED = "CONVERTED", "Converted"
+        SUPERSEDED = "SUPERSEDED", "Superseded"
+
+    quotation_number = models.CharField(max_length=50)
+    revision_number = models.PositiveIntegerField(default=1)
+    date = models.DateField()
+    valid_until = models.DateField(null=True, blank=True)
+    enquiry = models.ForeignKey(
+        SalesEnquiry,
+        on_delete=models.PROTECT,
+        related_name="quotations",
+        null=True,
+        blank=True,
+    )
+    customer = models.ForeignKey(
+        Customer,
+        on_delete=models.PROTECT,
+        related_name="sales_quotations",
+        null=True,
+        blank=True,
+    )
+    warehouse = models.ForeignKey(
+        Warehouse,
+        on_delete=models.PROTECT,
+        related_name="sales_quotations",
+        null=True,
+        blank=True,
+    )
+    salesman = models.ForeignKey(
+        Salesman,
+        on_delete=models.PROTECT,
+        related_name="sales_quotations",
+        null=True,
+        blank=True,
+    )
+    project = models.ForeignKey(
+        "projects.Project",
+        on_delete=models.SET_NULL,
+        related_name="sales_quotations",
+        null=True,
+        blank=True,
+    )
+    sales_order = models.ForeignKey(
+        SalesOrder,
+        on_delete=models.SET_NULL,
+        related_name="quotations",
+        null=True,
+        blank=True,
+    )
+    remarks = models.TextField(blank=True, default="")
+    terms = models.TextField(blank=True, default="")
+    quotation_discount = models.DecimalField(max_digits=14, decimal_places=4, default=0)
+    gross_amount = models.DecimalField(max_digits=14, decimal_places=4, default=0)
+    net_amount = models.DecimalField(max_digits=14, decimal_places=4, default=0)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.DRAFT)
+    created_by = models.ForeignKey(
+        "accounts.User",
+        on_delete=models.PROTECT,
+        related_name="created_sales_quotations",
+    )
+    decided_by = models.ForeignKey(
+        "accounts.User",
+        on_delete=models.SET_NULL,
+        related_name="decided_sales_quotations",
+        null=True,
+        blank=True,
+    )
+    decided_at = models.DateTimeField(null=True, blank=True)
+    decision_comment = models.TextField(blank=True, default="")
+
+    class Meta:
+        ordering = ["-date", "-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["tenant_id", "quotation_number", "revision_number"],
+                condition=models.Q(deleted_at__isnull=True),
+                name="unique_active_sales_quotation_revision_per_tenant",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.quotation_number} R{self.revision_number}"
+
+
+class SalesQuotationLine(BaseModel):
+    quotation = models.ForeignKey(
+        SalesQuotation,
+        on_delete=models.CASCADE,
+        related_name="lines",
+    )
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.PROTECT,
+        related_name="sales_quotation_lines",
+        null=True,
+        blank=True,
+    )
+    description = models.CharField(max_length=255, blank=True, default="")
+    quantity = models.DecimalField(max_digits=14, decimal_places=4, default=0)
+    rate = models.DecimalField(max_digits=14, decimal_places=4, default=0)
+    amount = models.DecimalField(max_digits=14, decimal_places=4, default=0)
+    discount = models.DecimalField(max_digits=14, decimal_places=4, default=0)
+    total_amount = models.DecimalField(max_digits=14, decimal_places=4, default=0)
+
+    class Meta:
+        ordering = ["created_at"]
+
+    def __str__(self):
+        label = self.product.name if self.product_id else self.description
+        return f"{self.quotation_id} - {label}"
+
+
+class SalesQuotationNote(BaseModel):
+    quotation = models.ForeignKey(
+        SalesQuotation,
+        on_delete=models.CASCADE,
+        related_name="notes",
+    )
+    note = models.TextField()
+    offered_amount = models.DecimalField(max_digits=14, decimal_places=4, null=True, blank=True)
+    created_by = models.ForeignKey(
+        "accounts.User",
+        on_delete=models.PROTECT,
+        related_name="sales_quotation_notes",
+    )
+
+    class Meta:
+        ordering = ["created_at"]
+
+    def __str__(self):
+        return f"{self.quotation_id} note"

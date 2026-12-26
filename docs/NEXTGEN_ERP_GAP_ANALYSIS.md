@@ -4,10 +4,10 @@
 **Current product:** NextGen ERP (built on the existing trading / manufacturing ERP)  
 **Target:** NextGen ERP for NextGen Engineering Works + AL ABBAS
 
-**Standing:** about **63%** of the NextGen brief. Phase 0, Phase 1, Phase 2, Phase 3, Phase 4, and Phase 5 are in place.
+**Standing:** about **72%** of the NextGen brief. Phase 0 through Phase 6 are in place.
 
-The existing app already does accounts, multi-company ledgers, sales, purchases, inventory, and financial reports.  
-The new ERP needs quotations, HR, and client portal on top of that.
+The existing app already does accounts, multi-company ledgers, sales, purchases, inventory, projects, and quotations.  
+The new ERP still needs HR and the client portal on top of that.
 
 Brief Section 8 lists GRN, payment approvals, and role checks as already done. Payment approvals and GRN are now implemented.
 
@@ -23,7 +23,7 @@ Brief Section 8 lists GRN, payment approvals, and role checks as already done. P
 | Roles | Super Admin, General Manager, Department Manager, Employee. Super Admin assignment with confirmation and audit |
 | Accounts & Finance | Chart of accounts, cash/bank, expenses, journals, GL, balance sheet, P&L, trial balance, cash flow |
 | Payments | Payment request → Super Admin / GM approval → voucher → journal. Existing bank payments and receipts still post directly |
-| Sales | Customers, sales orders, invoices, returns, receipts, delivery challan print. Invoices can be linked to a project |
+| Sales | Customers, enquiries, quotations, revisions, negotiation, quotation approval, sales orders, invoices, returns, receipts, delivery challan print. Approved quotations convert to a sales order and can create a project. Quotation numbers are `QT-#####` with branded print |
 | Purchase | Suppliers, purchase invoices, returns, supplier payments |
 | Procurement | Purchase request → Super Admin / GM approval → RFQ → PO → goods receiving. Only accepted GRN quantity increases stock. Receiving creates the supplier bill and purchase journal. Staff cannot approve. Existing direct purchase invoices still post stock. Purchase requests can be linked to a project |
 | Inventory | Items, categories, units, warehouses, stock qty, valuation, item ledger, opening stock, production |
@@ -32,7 +32,7 @@ Brief Section 8 lists GRN, payment approvals, and role checks as already done. P
 | Reports | Financial, aging, sales, inventory reports. Separate and combined company view. Approved payment vouchers and GRN supplier bills appear in day book, GL, cash flow, expense analysis |
 | Settings | Staff users, module permissions, activity log |
 | Dashboard | Sales, profit, purchases, receivables, payables, charts |
-| Documents | Auto numbers for invoices, orders, receipts, payment docs, payment requests `PR-#####`, payment vouchers `PV-#####`, purchase requests `PREQ-#####`, RFQs `RFQ-#####`, purchase orders `PO-#####`, goods receipts `GRN-#####`, GRN supplier bills `PINV-#####`, stock transfers `TRF-#####`, material issues `ISS-#####`, stock adjustments `ADJ-#####`, projects `PRJ-#####`. Print layouts exist |
+| Documents | Auto numbers for invoices, orders, receipts, payment docs, payment requests `PR-#####`, payment vouchers `PV-#####`, purchase requests `PREQ-#####`, RFQs `RFQ-#####`, purchase orders `PO-#####`, goods receipts `GRN-#####`, GRN supplier bills `PINV-#####`, stock transfers `TRF-#####`, material issues `ISS-#####`, stock adjustments `ADJ-#####`, projects `PRJ-#####`, enquiries `ENQ-#####`, quotations `QT-#####`. Print layouts exist |
 
 ---
 
@@ -42,11 +42,10 @@ Brief Section 8 lists GRN, payment approvals, and role checks as already done. P
 | --- | --- |
 | Roles | Department Manager limits beyond module permissions |
 | Dashboard | Projects, pending approvals, procurement, inventory alerts, notifications |
-| Sales CRM | Enquiries, leads, quotations, revisions, negotiation, quotation approval |
 | HR | Employee profiles, attendance, leave, payroll, allowances, deductions, salary slips |
 | Client portal | Client login (email + SMS OTP), own project view, photos, progress, quotations, documents, in-app notifications |
 | Reports | Consolidated project profitability, procurement pipeline, payroll, approval/audit, Super Admin consolidated pack |
-| Documents | Auto quotation, PO, delivery challan numbers, salary slips, NextGen letterhead. PO and GRN numbers exist; branded PO print is still missing |
+| Documents | Salary slips, NextGen letterhead. PO and GRN numbers exist; branded PO print is still missing |
 
 Photo upload is built. Live site photos still need the Cloudflare R2 bucket name, public URL, account ID, access key, and secret on the server.
 
@@ -89,9 +88,10 @@ Keep finance, ledgers, customers, suppliers, invoices, stock balances, and repor
 - Profitability: budget vs actual vs billed
 - Site photos go to Cloudflare R2; only the public image URL is saved in the database
 
-### Phase 6 — Sales and quotations
+### Phase 6 — Sales and quotations *(done)*
 - Enquiry → quotation → revision / negotiation → approval → sales order → project
-- Auto quotation numbers and branded quotation print
+- Auto enquiry `ENQ-#####` and quotation `QT-#####` numbers, plus branded quotation print
+- Super Admin or GM approves; staff cannot approve their own quotation
 
 ### Phase 7 — HR and payroll
 - Employee profile linked to login
@@ -121,6 +121,6 @@ Keep finance, ledgers, customers, suppliers, invoices, stock balances, and repor
 
 **Keep:** finance, multi-company ledgers, customers/suppliers, invoices, stock, reports, login shell.
 
-**Build:** quotations, HR, client portal.
+**Build:** HR, client portal.
 
 **Result:** one NextGen ERP that runs daily work for NextGen Engineering Works and AL ABBAS, with separate ledgers and proper approvals.

@@ -40,6 +40,11 @@ import SuppliersPage from "./pages/purchase/supplier/GetAllSupplier";
 import CreateUpdateSupplier from "./pages/purchase/supplier/CreateUpdateSupplier";
 import SalesmenPage from "./pages/sales/salesman/GetAllSalesman";
 import CreateUpdateSalesman from "./pages/sales/salesman/CreateUpdateSalesman";
+import EnquiriesPage from "./pages/sales/crm/EnquiriesPage";
+import CreateEnquiryPage from "./pages/sales/crm/CreateEnquiryPage";
+import QuotationsPage from "./pages/sales/crm/QuotationsPage";
+import QuotationFormPage from "./pages/sales/crm/QuotationFormPage";
+import QuotationDetailPage from "./pages/sales/crm/QuotationDetailPage";
 import AccountsPage from "./pages/accounts/AccountsPage";
 import AccountFormPage from "./pages/accounts/AccountFormPage";
 import ExpensePage from "./pages/accounts/expense/GetAllExpense";
@@ -304,6 +309,12 @@ const App = () => (
         <Route path="sales-invoices" element={<SalesInvoicePage />} />
         <Route path="sales-invoices/create" element={<CreateUpdateSalesInvoice />} />
         <Route path="sales-invoices/:id/edit" element={<CreateUpdateSalesInvoice />} />
+        <Route path="sales/enquiries" element={<EnquiriesPage />} />
+        <Route path="sales/enquiries/create" element={<CreateEnquiryPage />} />
+        <Route path="sales/quotations" element={<QuotationsPage />} />
+        <Route path="sales/quotations/create" element={<QuotationFormPage />} />
+        <Route path="sales/quotations/:id/edit" element={<QuotationFormPage />} />
+        <Route path="sales/quotations/:id" element={<QuotationDetailPage />} />
         <Route path="sales-orders" element={<SalesOrderPage />} />
         <Route path="sales-orders/create" element={<CreateUpdateSalesOrder />} />
         <Route path="sales-orders/:id/edit" element={<CreateUpdateSalesOrder />} />

@@ -58,7 +58,7 @@ class Command(BaseCommand):
                 "username": "nextgen_dm",
                 "dimensions": [nextgen],
                 "role": ROLE_DEPARTMENT_MANAGER,
-                "permissions": ["dashboard", "payment_requests", "procurement", "inventory_ops", "projects"],
+                "permissions": ["dashboard", "payment_requests", "procurement", "inventory_ops", "projects", "sales_crm"],
             },
             {
                 "email": "staff@nextgen.test",
@@ -67,7 +67,7 @@ class Command(BaseCommand):
                 "username": "nextgen_staff",
                 "dimensions": [nextgen],
                 "role": ROLE_EMPLOYEE,
-                "permissions": ["dashboard", "payment_requests", "procurement", "inventory_ops", "projects"],
+                "permissions": ["dashboard", "payment_requests", "procurement", "inventory_ops", "projects", "sales_crm"],
             },
         ]
 

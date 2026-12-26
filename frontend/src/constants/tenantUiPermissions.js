@@ -71,6 +71,7 @@ export const TENANT_UI_PERMISSION_GROUPS = [
         label: "Sales returns (read only)",
         hidden: true,
       },
+      { id: "sales_crm", label: "Enquiries and quotations" },
       { id: "customers", label: "Customers" },
       { id: "salesmen", label: "Salesmen" },
     ],

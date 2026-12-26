@@ -11,6 +11,8 @@ const TYPE_LABELS = {
   salesman: "Salesman",
   sales_invoice: "Sales invoice",
   sales_order: "Sales order",
+  sales_enquiry: "Enquiry",
+  sales_quotation: "Quotation",
   sales_return: "Sales return",
   sales_bank_receipt: "Bank receipt",
   purchase_invoice: "Purchase invoice",

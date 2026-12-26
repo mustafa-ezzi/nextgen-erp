@@ -17,9 +17,11 @@ from inventory.models import (
 from purchase.models import PurchaseBankPayment, PurchaseInvoice, PurchaseReturn
 from sales.models import (
     SalesBankReceipt,
+    SalesEnquiry,
     SalesInvoice,
     SalesmanCommissionPayment,
     SalesOrder,
+    SalesQuotation,
     SalesReturn,
 )
 
@@ -612,6 +614,65 @@ def search_app(request, query, limit=5):
                     tenant_id=row.tenant_id,
                     permission_key="accounts",
                     url=f"/accounts/{row.id}/edit",
+                )
+                for row in rows
+            ]
+        )
+
+    # Enquiries and quotations
+    if _can_search(permission_keys, "sales_crm"):
+        enquiry_qs = SalesEnquiry.objects.filter(
+            tenant_id__in=view_tenant_ids,
+            deleted_at__isnull=True,
+        ).filter(
+            Q(enquiry_number__icontains=query)
+            | Q(title__icontains=query)
+            | Q(prospect_name__icontains=query)
+            | Q(prospect_business_name__icontains=query)
+            | Q(customer__business_name__icontains=query)
+        )
+        if permission_keys is not None:
+            enquiry_qs = enquiry_qs.filter(created_by=user)
+        rows = _limit_qs(enquiry_qs.select_related("customer").order_by("-date", "-created_at"), limit)
+        add_group(
+            [
+                _result(
+                    type_key="sales_enquiry",
+                    id_value=row.id,
+                    title=row.enquiry_number,
+                    subtitle=row.title,
+                    tenant_id=row.tenant_id,
+                    permission_key="sales_crm",
+                    url="/sales/enquiries",
+                )
+                for row in rows
+            ]
+        )
+        quotation_qs = SalesQuotation.objects.filter(
+            tenant_id__in=view_tenant_ids,
+            deleted_at__isnull=True,
+        ).exclude(status=SalesQuotation.Status.SUPERSEDED).filter(
+            Q(quotation_number__icontains=query)
+            | Q(customer__business_name__icontains=query)
+            | Q(enquiry__title__icontains=query)
+            | Q(remarks__icontains=query)
+        )
+        if permission_keys is not None:
+            quotation_qs = quotation_qs.filter(created_by=user)
+        rows = _limit_qs(
+            quotation_qs.select_related("customer", "enquiry").order_by("-date", "-created_at"),
+            limit,
+        )
+        add_group(
+            [
+                _result(
+                    type_key="sales_quotation",
+                    id_value=row.id,
+                    title=f"{row.quotation_number} R{row.revision_number}",
+                    subtitle=row.status,
+                    tenant_id=row.tenant_id,
+                    permission_key="sales_crm",
+                    url=f"/sales/quotations/{row.id}",
                 )
                 for row in rows
             ]

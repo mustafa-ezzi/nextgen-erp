@@ -262,6 +262,18 @@ const navigation = [
     dot: "bg-emerald-400",
     items: [
       {
+        to: "/sales/enquiries",
+        label: "Enquiries",
+        icon: icons.parties,
+        perm: "sales_crm",
+      },
+      {
+        to: "/sales/quotations",
+        label: "Quotations",
+        icon: icons.stock,
+        perm: "sales_crm",
+      },
+      {
         to: "/sales-orders",
         label: "Orders",
         icon: icons.stock,

@@ -3,6 +3,7 @@ from rest_framework.permissions import SAFE_METHODS, IsAuthenticated
 from accounts.roles import (
     can_approve_payments,
     can_approve_purchases,
+    can_approve_quotations,
     is_limited_staff,
     user_has_full_module_access,
 )
@@ -163,7 +164,7 @@ class PurchaseRequestAccessPermission(IsAuthenticated):
 class ProjectAccessPermission(IsAuthenticated):
     """Staff with projects can manage assigned work. Related modules may read options."""
 
-    lookup_keys = ("inventory_ops", "procurement", "sales_invoices", "warehouses")
+    lookup_keys = ("inventory_ops", "procurement", "sales_invoices", "warehouses", "sales_crm")
 
     def has_permission(self, request, view):
         if not super().has_permission(request, view):
@@ -208,4 +209,19 @@ class ProcurementDocumentAccessPermission(IsAuthenticated):
 RfqAccessPermission = ProcurementDocumentAccessPermission
 PurchaseOrderAccessPermission = ProcurementDocumentAccessPermission
 GoodsReceiptAccessPermission = ProcurementDocumentAccessPermission
+
+
+class SalesCrmAccessPermission(IsAuthenticated):
+    """Staff with sales_crm can work enquiries and quotations. Approvers pass."""
+
+    def has_permission(self, request, view):
+        if not super().has_permission(request, view):
+            return False
+        user = request.user
+        action = getattr(view, "action", "") or ""
+        if action in {"approve", "reject"}:
+            return can_approve_quotations(user)
+        if user_has_full_module_access(user):
+            return True
+        return "sales_crm" in set(user.ui_permissions or [])
 

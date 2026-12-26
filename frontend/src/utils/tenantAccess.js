@@ -16,6 +16,7 @@ const PERM_HOME = {
   sales_invoices_read: "/sales-invoices",
   sales_orders: "/sales-orders",
   sales_orders_read: "/sales-orders",
+  sales_crm: "/sales/enquiries",
   sales_returns: "/sales-returns",
   sales_returns_read: "/sales-returns",
   customers: "/customers",
@@ -111,6 +112,7 @@ export function pathToPermissionKey(pathname) {
   if (p.startsWith("/purchase-returns")) return "purchase_returns";
   if (p.startsWith("/purchase-bank-payments")) return "purchase_bank_payments";
 
+  if (p.startsWith("/sales/")) return "sales_crm";
   if (p.startsWith("/sales-invoices")) return "sales_invoices";
   if (p.startsWith("/sales-orders")) return "sales_orders";
   if (p.startsWith("/sales-returns")) return "sales_returns";
