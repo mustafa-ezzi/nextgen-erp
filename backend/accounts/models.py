@@ -323,6 +323,7 @@ class JournalEntry(BaseModel):
         BANK_TRANSFER = "BANK_TRANSFER", "Bank Transfer"
         JOURNAL_VOUCHER = "JOURNAL_VOUCHER", "Journal Voucher"
         PAYMENT_VOUCHER = "PAYMENT_VOUCHER", "Payment Voucher"
+        PAYROLL = "PAYROLL", "Payroll"
 
     date = models.DateField()
     reference = models.CharField(max_length=50)

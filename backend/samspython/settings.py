@@ -68,6 +68,7 @@ INSTALLED_APPS = [
     "purchase",
     "sales",
     "projects",
+    "hr",
     "corsheaders",
 ]
 

@@ -33,6 +33,7 @@ const PERM_HOME = {
   procurement: "/procurement/requests",
   inventory_ops: "/inventory/transfers",
   projects: "/projects",
+  hr: "/hr/employees",
   reports_balance_sheet: "/reports/balance-sheet",
   reports_profit_loss: "/reports/profit-loss",
   reports_trial_balance: "/reports/trial-balance",
@@ -97,6 +98,7 @@ export function pathToPermissionKey(pathname) {
   if (p.startsWith("/warehouses")) return "warehouses";
   if (p.startsWith("/inventory")) return "inventory_ops";
   if (p.startsWith("/projects")) return "projects";
+  if (p.startsWith("/hr")) return "hr";
   if (p.startsWith("/opening-stock")) return "opening_stock";
   if (p.startsWith("/production")) return "production";
   if (p.startsWith("/accounts")) return "accounts";

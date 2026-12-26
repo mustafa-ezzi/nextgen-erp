@@ -78,6 +78,10 @@ def can_approve_quotations(user):
     return resolve_company_role(user) in FULL_ACCESS_ROLES
 
 
+def can_approve_leave(user):
+    return resolve_company_role(user) in FULL_ACCESS_ROLES
+
+
 def apply_role_defaults(user, role):
     role = (role or "").strip().upper()
     if role not in COMPANY_ROLES:

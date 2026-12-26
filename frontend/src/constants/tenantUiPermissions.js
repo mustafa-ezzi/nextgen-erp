@@ -51,6 +51,10 @@ export const TENANT_UI_PERMISSION_GROUPS = [
     keys: [{ id: "projects", label: "Projects" }],
   },
   {
+    label: "HR & payroll",
+    keys: [{ id: "hr", label: "HR and payroll" }],
+  },
+  {
     label: "Sales",
     keys: [
       { id: "sales_invoices", label: "Sales invoices", accessMode: true },

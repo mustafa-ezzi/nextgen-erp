@@ -31,6 +31,7 @@ TENANT_UI_PERMISSION_KEYS = frozenset(
         "inventory_ops",
         "projects",
         "sales_crm",
+        "hr",
         "reports_balance_sheet",
         "reports_profit_loss",
         "reports_trial_balance",

@@ -45,6 +45,13 @@ import CreateEnquiryPage from "./pages/sales/crm/CreateEnquiryPage";
 import QuotationsPage from "./pages/sales/crm/QuotationsPage";
 import QuotationFormPage from "./pages/sales/crm/QuotationFormPage";
 import QuotationDetailPage from "./pages/sales/crm/QuotationDetailPage";
+import HrEmployeesPage from "./pages/hr/HrEmployeesPage";
+import HrEmployeeFormPage from "./pages/hr/HrEmployeeFormPage";
+import HrAttendancePage from "./pages/hr/HrAttendancePage";
+import HrLeavePage from "./pages/hr/HrLeavePage";
+import HrPayrollPage from "./pages/hr/HrPayrollPage";
+import HrPayrollDetailPage from "./pages/hr/HrPayrollDetailPage";
+import HrSalarySlipPage from "./pages/hr/HrSalarySlipPage";
 import AccountsPage from "./pages/accounts/AccountsPage";
 import AccountFormPage from "./pages/accounts/AccountFormPage";
 import ExpensePage from "./pages/accounts/expense/GetAllExpense";
@@ -336,6 +343,14 @@ const App = () => (
           path="salesman-commission-payments/:id/edit"
           element={<CreateUpdateSalesmanCommissionPayment />}
         />
+        <Route path="hr/employees" element={<HrEmployeesPage />} />
+        <Route path="hr/employees/create" element={<HrEmployeeFormPage />} />
+        <Route path="hr/employees/:id/edit" element={<HrEmployeeFormPage />} />
+        <Route path="hr/attendance" element={<HrAttendancePage />} />
+        <Route path="hr/leave" element={<HrLeavePage />} />
+        <Route path="hr/payroll" element={<HrPayrollPage />} />
+        <Route path="hr/payroll/:id" element={<HrPayrollDetailPage />} />
+        <Route path="hr/payroll/:id/slip/:lineId" element={<HrSalarySlipPage />} />
         <Route path="customers" element={<CustomersPage />} />
         <Route path="customers/create" element={<CreateUpdateCustomer />} />
         <Route path="customers/:id/edit" element={<CreateUpdateCustomer />} />

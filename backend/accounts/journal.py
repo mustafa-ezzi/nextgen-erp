@@ -1220,6 +1220,56 @@ def sync_payment_voucher_journal(voucher):
     )
 
 
+@transaction.atomic
+def sync_payroll_journal(payroll_run):
+    from hr.models import PayrollRun
+
+    payroll_run = PayrollRun.objects.select_related(
+        "salary_expense_account",
+        "payment_bank_account",
+    ).get(pk=payroll_run.pk)
+    amount = quantize_money(payroll_run.total_net)
+    if amount <= 0:
+        raise ValidationError({"payroll": "Payroll total must be greater than zero."})
+    expense_account = _account_for_dimension(
+        payroll_run.salary_expense_account,
+        payroll_run.tenant_id,
+    )
+    bank_account = _account_for_dimension(
+        payroll_run.payment_bank_account,
+        payroll_run.tenant_id,
+    )
+    period_label = f"{payroll_run.period_year}-{payroll_run.period_month:02d}"
+    description = (payroll_run.remarks or "").strip() or f"Payroll {period_label}"
+    return _upsert_journal_entry(
+        tenant_id=payroll_run.tenant_id,
+        source_type=JournalEntry.SourceType.PAYROLL,
+        source_id=payroll_run.id,
+        date=payroll_run.payment_date,
+        reference=payroll_run.payroll_number,
+        document_type="Payroll",
+        description=description,
+        people_type="Payroll",
+        people_name=period_label,
+        lines=[
+            {
+                "account": expense_account,
+                "tenant_id": payroll_run.tenant_id,
+                "debit": amount,
+                "credit": Decimal("0.00"),
+                "line_description": description,
+            },
+            {
+                "account": bank_account,
+                "tenant_id": payroll_run.tenant_id,
+                "debit": Decimal("0.00"),
+                "credit": amount,
+                "line_description": f"Payroll payment {period_label}",
+            },
+        ],
+    )
+
+
 def sync_journal_voucher_journal(voucher):
     return _upsert_journal_entry(
         tenant_id=voucher.tenant_id,

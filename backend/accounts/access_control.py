@@ -161,6 +161,9 @@ class PurchaseRequestAccessPermission(IsAuthenticated):
         return "procurement" in set(user.ui_permissions or [])
 
 
+HrAccessPermission = make_module_permission("hr")
+
+
 class ProjectAccessPermission(IsAuthenticated):
     """Staff with projects can manage assigned work. Related modules may read options."""
 
