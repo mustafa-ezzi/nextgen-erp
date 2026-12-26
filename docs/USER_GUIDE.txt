@@ -1,0 +1,149 @@
+NEXTGEN ERP — USER GUIDE
+=======================
+
+This guide covers the setup that is live now.
+App: https://nextgen-erp.up.railway.app
+
+Test logins
+-----------
+Super Admin          admin@nextgen.test     nextgen123
+General Manager      gm@nextgen.test        nextgen123
+Department Manager   dm@nextgen.test        nextgen123
+NextGen staff        staff@nextgen.test     nextgen123
+AL ABBAS staff       alabbas@test.com       alabbas123
+
+
+1. Login and companies
+----------------------
+- Sign in with email and password.
+- Use the Division switcher at the top:
+  All divisions / NextGen Engineering Works / AL ABBAS.
+- NextGen and AL ABBAS keep separate ledgers.
+- Super Admin and GM see every module.
+- Department Manager and Employee see only the modules given to them.
+- Staff cannot approve their own payment, purchase, or stock adjustment.
+
+
+2. First-time setup
+-------------------
+Admin menu:
+- Units, Brands, Categories
+- Raw Materials, Products, Assembly Process
+- Warehouses: Central warehouse or Project store
+- Chart of Accounts
+- Rate Lists
+- Staff access: create users, role, company, and module permissions
+- Company access and Activity log
+
+Create customers under Sales, suppliers under Purchase.
+Put opening stock in Purchase > Opening Stock, or use a stock adjustment.
+
+
+3. Projects
+-----------
+Projects > All projects > New project
+- Enter client, site, manager, budget, estimated cost, contract value
+- Add team, stages, and budget lines
+- Open the project to add expenses, daily updates, and site photos
+- Photos need Cloudflare R2 on the server. The database stores only the image URL
+- Project screen shows budget vs actual vs billed
+
+Link work to a project:
+- Warehouse project store
+- Purchase request
+- Material issue
+- Sales invoice
+
+Material issued to a project is added to that project's actual cost.
+
+
+4. Procurement and receiving
+----------------------------
+Purchase > Purchase Requests
+1. Staff create a request (warehouse, optional project, items, purpose)
+2. Super Admin or GM approves it on Purchase Requests
+3. Create an RFQ from the approved request and enter supplier rates
+4. Issue a Purchase Order
+5. Goods Receipt: enter received / accepted / rejected qty
+   Only accepted quantity increases stock
+6. Receiving creates the supplier bill automatically
+
+Direct purchase invoices still work under Purchase > Invoices.
+
+
+5. Inventory operations
+-----------------------
+Inventory menu:
+- Stock Transfers: move stock between stores (TRF-#####)
+- Material Issues: issue stock to a project (ISS-#####)
+- Stock Adjustments: request increase/decrease (ADJ-#####)
+  Super Admin or GM must approve. You cannot approve your own.
+- Low Stock: items below the alert level
+- Stock History: full movement trail
+
+Warehouses can be a central store or a project store.
+
+
+6. Sales
+--------
+Sales menu:
+- Customers, Salesmen
+- Orders, then Invoices (optional project link)
+- Returns
+- Print invoice / delivery challan from the invoice
+
+Record customer money in Bank > Bank Receipts.
+
+
+7. Payments and approvals
+-------------------------
+Payments > Payment Requests
+1. Staff create a request
+2. Super Admin or GM opens Approvals and approves or rejects
+3. Approval creates a Payment Voucher and posts the journal
+
+You cannot approve your own request.
+Payment Vouchers shows issued vouchers.
+
+
+8. Bank and accounts
+--------------------
+Bank menu:
+- Bank Payments, Bank Receipts
+- Expenses, Journal Vouchers, Bank Transfers
+- Commission Vouchers
+
+These post to the company ledger. Use Reports to check the result.
+
+
+9. Reports
+----------
+Reports menu:
+- Balance Sheet, Profit & Loss, Comparative P&L
+- Trial Balance, General Ledger, Day Book, Cash Flow
+- Inter-company Cash, Expense Analysis
+- COA Ledger, Account Statement, Party Ledger
+- Aging (AR / AP)
+- Sales reports
+- Stock by Quantity, Stock by Valuation
+
+Pick one company or All divisions before running a combined view.
+
+
+10. Typical daily flow
+----------------------
+Project job:
+  Create project -> purchase request -> approve -> RFQ -> PO -> GRN
+  -> material issue to project -> site update / expense / photo
+  -> sales invoice linked to project -> check project profit
+
+Payment:
+  Payment request -> Super Admin / GM approval -> voucher -> reports
+
+Stock correction:
+  Staff create adjustment -> Super Admin / GM approve -> stock history
+
+
+Not in this version yet
+-----------------------
+Quotations / CRM, HR and payroll, client portal, and the full Super Admin report pack.

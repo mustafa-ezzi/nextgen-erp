@@ -5,6 +5,7 @@ from accounts.dimensions import ensure_default_dimensions, seed_default_coa_for_
 from accounts.identity import AL_ABBAS_CODE, NEXTGEN_CODE
 from accounts.models import Dimension
 from accounts.roles import (
+    ROLE_DEPARTMENT_MANAGER,
     ROLE_EMPLOYEE,
     ROLE_GENERAL_MANAGER,
     ROLE_SUPER_ADMIN,
@@ -49,6 +50,15 @@ class Command(BaseCommand):
                 "dimensions": [nextgen, al_abbas],
                 "role": ROLE_GENERAL_MANAGER,
                 "permissions": [],
+            },
+            {
+                "email": "dm@nextgen.test",
+                "password": "nextgen123",
+                "tenant_id": NEXTGEN_CODE,
+                "username": "nextgen_dm",
+                "dimensions": [nextgen],
+                "role": ROLE_DEPARTMENT_MANAGER,
+                "permissions": ["dashboard", "payment_requests", "procurement", "inventory_ops", "projects"],
             },
             {
                 "email": "staff@nextgen.test",
