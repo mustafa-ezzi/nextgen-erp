@@ -4,23 +4,38 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from accounts.dimensions import get_user_active_dimension_codes
 from accounts.models import Dimension
-from accounts.roles import company_role_payload, is_limited_staff
+from accounts.roles import company_role_payload, is_limited_staff, is_portal_client
 
 User = get_user_model()
 
 
-def login_service(data):
-    email = data.get("email")
-    password = data.get("password")
+def _portal_claims(user):
+    if not is_portal_client(user):
+        return {
+            "is_portal_client": False,
+            "portal_customer_id": "",
+            "portal_customer_name": "",
+        }
+    from portal.models import CustomerPortalAccess
 
-    try:
-        user = User.objects.get(email=email)
-    except User.DoesNotExist:
-        raise AuthenticationFailed("Invalid credentials")
+    access = (
+        CustomerPortalAccess.objects.filter(
+            user=user,
+            deleted_at__isnull=True,
+            is_active=True,
+        )
+        .select_related("customer")
+        .first()
+    )
+    customer = access.customer if access else None
+    return {
+        "is_portal_client": True,
+        "portal_customer_id": str(customer.id) if customer else "",
+        "portal_customer_name": getattr(customer, "business_name", "") or "",
+    }
 
-    if not user.check_password(password):
-        raise AuthenticationFailed("Invalid credentials")
 
+def build_tokens_for_user(user):
     if user.parent_user_id:
         parent = (
             User.objects.filter(id=user.parent_user_id, is_active=True)
@@ -52,6 +67,7 @@ def login_service(data):
     child_ui_permissions = list(user.ui_permissions or []) if is_tenant_child else []
     child_tenant_role = role_payload["role_label"]
     child_data_access = dict(user.data_access or {}) if is_tenant_child else {}
+    portal_claims = _portal_claims(user)
 
     refresh = RefreshToken.for_user(user)
     refresh["is_tenant_child"] = is_tenant_child
@@ -60,6 +76,8 @@ def login_service(data):
     refresh["company_role"] = role_payload["company_role"]
     refresh["is_super_admin"] = role_payload["is_super_admin"]
     refresh["data_access"] = child_data_access
+    for key, value in portal_claims.items():
+        refresh[key] = value
     access = refresh.access_token
     access["is_tenant_child"] = is_tenant_child
     access["ui_permissions"] = child_ui_permissions
@@ -67,6 +85,8 @@ def login_service(data):
     access["company_role"] = role_payload["company_role"]
     access["is_super_admin"] = role_payload["is_super_admin"]
     access["data_access"] = child_data_access
+    for key, value in portal_claims.items():
+        access[key] = value
 
     return {
         "access": str(access),
@@ -85,8 +105,27 @@ def login_service(data):
             "tenant_role": child_tenant_role,
             "data_access": child_data_access,
             **role_payload,
+            **portal_claims,
         },
     }
+
+
+def login_service(data):
+    email = data.get("email")
+    password = data.get("password")
+
+    try:
+        user = User.objects.get(email=email)
+    except User.DoesNotExist:
+        raise AuthenticationFailed("Invalid credentials")
+
+    if not user.check_password(password):
+        raise AuthenticationFailed("Invalid credentials")
+
+    if is_portal_client(user):
+        raise AuthenticationFailed("Use the client portal login at /portal/login.")
+
+    return build_tokens_for_user(user)
 
 
 def admin_login_service(data):

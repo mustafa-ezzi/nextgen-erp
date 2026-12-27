@@ -35,7 +35,12 @@ const readTenantClaimsFromToken = (token) => {
       companyRole: typeof p.company_role === "string" ? p.company_role : "",
       isSuperAdmin:
         Boolean(p.is_super_admin) ||
-        (!p.is_tenant_child && !p.company_role),
+        (!p.is_tenant_child && !p.company_role && p.company_role !== "CLIENT"),
+      isPortalClient: Boolean(p.is_portal_client) || p.company_role === "CLIENT",
+      portalCustomerId:
+        typeof p.portal_customer_id === "string" ? p.portal_customer_id : "",
+      portalCustomerName:
+        typeof p.portal_customer_name === "string" ? p.portal_customer_name : "",
     };
   } catch {
     return null;
@@ -67,6 +72,9 @@ const storedUiPermissions = (() => {
 const storedTenantRole = localStorage.getItem("tenantRole") || "";
 const storedCompanyRole = localStorage.getItem("companyRole") || "";
 const storedIsSuperAdmin = localStorage.getItem("isSuperAdmin") === "true";
+const storedIsPortalClient = localStorage.getItem("isPortalClient") === "true";
+const storedPortalCustomerId = localStorage.getItem("portalCustomerId") || "";
+const storedPortalCustomerName = localStorage.getItem("portalCustomerName") || "";
 
 const jwtTenantClaims = readTenantClaimsFromToken(storedToken);
 
@@ -82,6 +90,15 @@ const initialState = {
   isSuperAdmin: jwtTenantClaims
     ? jwtTenantClaims.isSuperAdmin
     : storedIsSuperAdmin || (!storedIsTenantChild && !storedCompanyRole),
+  isPortalClient: jwtTenantClaims
+    ? jwtTenantClaims.isPortalClient
+    : storedIsPortalClient || storedCompanyRole === "CLIENT",
+  portalCustomerId: jwtTenantClaims
+    ? jwtTenantClaims.portalCustomerId
+    : storedPortalCustomerId,
+  portalCustomerName: jwtTenantClaims
+    ? jwtTenantClaims.portalCustomerName
+    : storedPortalCustomerName,
 };
 
 const reducer = (state, action) => {
@@ -96,6 +113,9 @@ const reducer = (state, action) => {
         tenantRole = "",
         companyRole = "",
         isSuperAdmin = false,
+        isPortalClient = false,
+        portalCustomerId = "",
+        portalCustomerName = "",
       } = action.payload;
       localStorage.setItem("token", token);
       localStorage.setItem("tenantId", tenantId);
@@ -106,6 +126,9 @@ const reducer = (state, action) => {
       localStorage.setItem("tenantRole", tenantRole || "");
       localStorage.setItem("companyRole", companyRole || "");
       localStorage.setItem("isSuperAdmin", isSuperAdmin ? "true" : "false");
+      localStorage.setItem("isPortalClient", isPortalClient ? "true" : "false");
+      localStorage.setItem("portalCustomerId", portalCustomerId || "");
+      localStorage.setItem("portalCustomerName", portalCustomerName || "");
       localStorage.setItem("createTenantIds", JSON.stringify(viewTenantIds));
       return {
         ...state,
@@ -118,6 +141,9 @@ const reducer = (state, action) => {
         tenantRole: tenantRole || "",
         companyRole: companyRole || "",
         isSuperAdmin: Boolean(isSuperAdmin),
+        isPortalClient: Boolean(isPortalClient),
+        portalCustomerId: portalCustomerId || "",
+        portalCustomerName: portalCustomerName || "",
       };
     }
     case "LOGOUT":
@@ -131,6 +157,9 @@ const reducer = (state, action) => {
       localStorage.removeItem("tenantRole");
       localStorage.removeItem("companyRole");
       localStorage.removeItem("isSuperAdmin");
+      localStorage.removeItem("isPortalClient");
+      localStorage.removeItem("portalCustomerId");
+      localStorage.removeItem("portalCustomerName");
       return {
         ...state,
         token: "",
@@ -142,6 +171,9 @@ const reducer = (state, action) => {
         tenantRole: "",
         companyRole: "",
         isSuperAdmin: false,
+        isPortalClient: false,
+        portalCustomerId: "",
+        portalCustomerName: "",
       };
     case "SET_TENANT":
       localStorage.setItem("tenantId", action.payload);
@@ -197,6 +229,9 @@ export const AuthProvider = ({ children }) => {
       tenantRole: state.tenantRole,
       companyRole: state.companyRole,
       isSuperAdmin: state.isSuperAdmin,
+      isPortalClient: state.isPortalClient,
+      portalCustomerId: state.portalCustomerId,
+      portalCustomerName: state.portalCustomerName,
       isAuthenticated: !!state.token && !isTokenExpired(state.token),
       login: ({
         token,
@@ -207,6 +242,9 @@ export const AuthProvider = ({ children }) => {
         tenantRole,
         companyRole,
         isSuperAdmin,
+        isPortalClient,
+        portalCustomerId,
+        portalCustomerName,
       }) => {
         const fromJwt = readTenantClaimsFromToken(token);
         const resolvedChild =
@@ -227,6 +265,12 @@ export const AuthProvider = ({ children }) => {
           typeof isSuperAdmin === "boolean"
             ? isSuperAdmin
             : Boolean(fromJwt?.isSuperAdmin);
+        const resolvedPortalClient =
+          typeof isPortalClient === "boolean"
+            ? isPortalClient
+            : Boolean(
+                fromJwt?.isPortalClient || resolvedCompanyRole === "CLIENT",
+              );
 
         dispatch({
           type: "LOGIN",
@@ -239,6 +283,11 @@ export const AuthProvider = ({ children }) => {
             tenantRole: resolvedRole || "",
             companyRole: resolvedCompanyRole,
             isSuperAdmin: resolvedSuperAdmin,
+            isPortalClient: resolvedPortalClient,
+            portalCustomerId:
+              portalCustomerId || fromJwt?.portalCustomerId || "",
+            portalCustomerName:
+              portalCustomerName || fromJwt?.portalCustomerName || "",
           },
         });
       },
@@ -260,6 +309,9 @@ export const AuthProvider = ({ children }) => {
       state.tenantRole,
       state.companyRole,
       state.isSuperAdmin,
+      state.isPortalClient,
+      state.portalCustomerId,
+      state.portalCustomerName,
     ]
   );
 

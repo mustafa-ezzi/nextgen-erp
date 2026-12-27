@@ -106,13 +106,39 @@ import TenantStaffPage from "./pages/settings/TenantStaffPage";
 import ActivityLogPage from "./pages/settings/ActivityLogPage";
 import CompanyAccessPage from "./pages/settings/CompanyAccessPage";
 import { childHomePath, childMayAccessPath } from "./utils/tenantAccess";
+import PortalLayout from "./components/portal/PortalLayout";
+import PortalLoginPage from "./pages/portal/PortalLoginPage";
+import PortalHomePage from "./pages/portal/PortalHomePage";
+import PortalProjectsPage from "./pages/portal/PortalProjectsPage";
+import PortalProjectDetailPage from "./pages/portal/PortalProjectDetailPage";
+import PortalQuotationsPage from "./pages/portal/PortalQuotationsPage";
+import PortalQuotationDetailPage from "./pages/portal/PortalQuotationDetailPage";
+import PortalDocumentsPage from "./pages/portal/PortalDocumentsPage";
+import PortalNotificationsPage from "./pages/portal/PortalNotificationsPage";
+import ClientPortalAccessPage from "./pages/settings/ClientPortalAccessPage";
+
+const PortalProtected = ({ children }) => {
+  const { token, isPortalClient } = useAuth();
+  if (!token) {
+    return <Navigate to="/portal/login" replace />;
+  }
+  if (!isPortalClient) {
+    return <Navigate to="/" replace />;
+  }
+  return children;
+};
 
 const Protected = ({ children }) => {
-  const { token, allowedDimensions, isTenantChild, uiPermissions } = useAuth();
+  const { token, allowedDimensions, isTenantChild, uiPermissions, isPortalClient } =
+    useAuth();
   const location = useLocation();
 
   if (!token) {
     return <Navigate to="/login" replace />;
+  }
+
+  if (isPortalClient) {
+    return <Navigate to="/portal" replace />;
   }
 
   const needsOnboarding = !isTenantChild && !allowedDimensions?.length;
@@ -147,6 +173,23 @@ const App = () => (
   <BrowserRouter>
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/portal/login" element={<PortalLoginPage />} />
+      <Route
+        path="/portal"
+        element={
+          <PortalProtected>
+            <PortalLayout />
+          </PortalProtected>
+        }
+      >
+        <Route index element={<PortalHomePage />} />
+        <Route path="projects" element={<PortalProjectsPage />} />
+        <Route path="projects/:id" element={<PortalProjectDetailPage />} />
+        <Route path="quotations" element={<PortalQuotationsPage />} />
+        <Route path="quotations/:id" element={<PortalQuotationDetailPage />} />
+        <Route path="documents" element={<PortalDocumentsPage />} />
+        <Route path="notifications" element={<PortalNotificationsPage />} />
+      </Route>
       <Route path="/admin/login" element={<AdminLoginPage />} />
       <Route
         path="/admin/users"
@@ -364,6 +407,7 @@ const App = () => (
         <Route path="settings/staff" element={<TenantStaffPage />} />
         <Route path="settings/access" element={<CompanyAccessPage />} />
         <Route path="settings/activity-log" element={<ActivityLogPage />} />
+        <Route path="settings/client-portal" element={<ClientPortalAccessPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

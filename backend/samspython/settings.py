@@ -69,8 +69,11 @@ INSTALLED_APPS = [
     "sales",
     "projects",
     "hr",
+    "portal",
     "corsheaders",
 ]
+
+PORTAL_SMS_WEBHOOK_URL = (os.environ.get("PORTAL_SMS_WEBHOOK_URL") or "").strip()
 
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",

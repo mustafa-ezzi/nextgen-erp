@@ -26,6 +26,7 @@ class User(AbstractUser):
         GENERAL_MANAGER = "GENERAL_MANAGER", "General Manager"
         DEPARTMENT_MANAGER = "DEPARTMENT_MANAGER", "Department Manager"
         EMPLOYEE = "EMPLOYEE", "Employee"
+        CLIENT = "CLIENT", "Client portal"
 
     tenant_id = models.CharField(max_length=50)
     business_name = models.CharField(max_length=255, blank=True, default="")

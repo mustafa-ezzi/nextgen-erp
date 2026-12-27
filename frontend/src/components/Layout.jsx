@@ -679,6 +679,12 @@ const navigation = [
         icon: icons.reports,
         orgAdminOnly: true,
       },
+      {
+        to: "/settings/client-portal",
+        label: "Client portal",
+        icon: icons.users,
+        orgAdminOnly: true,
+      },
     ],
   },
   {
@@ -806,6 +812,7 @@ const pageTitles = {
   "/support": { title: "Support", eyebrow: "Users" },
   "/settings/staff": { title: "Staff access", eyebrow: "Admin" },
   "/settings/activity-log": { title: "Activity log", eyebrow: "Admin" },
+  "/settings/client-portal": { title: "Client portal access", eyebrow: "Admin" },
   "/reports/coa-completeness": {
     title: "COA Completeness",
     eyebrow: "Reports",

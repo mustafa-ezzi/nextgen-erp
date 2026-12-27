@@ -72,6 +72,11 @@ const LoginPage = () => {
       localStorage.setItem("refreshToken", refreshToken);
       localStorage.setItem("tenantId", loginTenant);
 
+      const companyRole = user?.company_role ?? user?.companyRole ?? "";
+      const isPortalClient =
+        Boolean(user?.is_portal_client ?? user?.isPortalClient) ||
+        companyRole === "CLIENT";
+
       login({
         token: accessToken,
         tenantId: loginTenant,
@@ -79,12 +84,16 @@ const LoginPage = () => {
         isTenantChild: Boolean(user?.is_tenant_child ?? user?.isTenantChild),
         uiPermissions: user?.ui_permissions ?? user?.uiPermissions ?? [],
         tenantRole: user?.tenant_role ?? user?.tenantRole ?? "",
-        companyRole: user?.company_role ?? user?.companyRole ?? "",
+        companyRole,
         isSuperAdmin: Boolean(user?.is_super_admin ?? user?.isSuperAdmin),
+        isPortalClient,
+        portalCustomerId: user?.portal_customer_id ?? user?.portalCustomerId ?? "",
+        portalCustomerName:
+          user?.portal_customer_name ?? user?.portalCustomerName ?? "",
       });
 
       toast.success(`Welcome ${user.email}!`);
-      navigate("/");
+      navigate(isPortalClient ? "/portal" : "/");
     } catch (apiError) {
       const errorMessage =
         apiError?.response?.data?.message ||

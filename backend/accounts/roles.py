@@ -6,12 +6,14 @@ ROLE_SUPER_ADMIN = "SUPER_ADMIN"
 ROLE_GENERAL_MANAGER = "GENERAL_MANAGER"
 ROLE_DEPARTMENT_MANAGER = "DEPARTMENT_MANAGER"
 ROLE_EMPLOYEE = "EMPLOYEE"
+ROLE_CLIENT = "CLIENT"
 
 COMPANY_ROLES = (
     ROLE_SUPER_ADMIN,
     ROLE_GENERAL_MANAGER,
     ROLE_DEPARTMENT_MANAGER,
     ROLE_EMPLOYEE,
+    ROLE_CLIENT,
 )
 
 STAFF_ASSIGNABLE_ROLES = (
@@ -25,6 +27,7 @@ ROLE_LABELS = {
     ROLE_GENERAL_MANAGER: "General Manager",
     ROLE_DEPARTMENT_MANAGER: "Department Manager",
     ROLE_EMPLOYEE: "Employee",
+    ROLE_CLIENT: "Client",
 }
 
 FULL_ACCESS_ROLES = {ROLE_SUPER_ADMIN, ROLE_GENERAL_MANAGER}
@@ -40,6 +43,10 @@ def resolve_company_role(user):
     if getattr(user, "parent_user_id", None):
         return ROLE_EMPLOYEE
     return ROLE_SUPER_ADMIN
+
+
+def is_portal_client(user):
+    return resolve_company_role(user) == ROLE_CLIENT
 
 
 def role_label(role):
@@ -59,7 +66,10 @@ def is_limited_staff(user):
 
 
 def user_has_full_module_access(user):
-    return resolve_company_role(user) in FULL_ACCESS_ROLES
+    role = resolve_company_role(user)
+    if role == ROLE_CLIENT:
+        return False
+    return role in FULL_ACCESS_ROLES
 
 
 def can_manage_company_users(user):
@@ -105,4 +115,5 @@ def company_role_payload(user):
         "can_approve_quotations": can_approve_quotations(user),
         "home_division": getattr(home, "code", None) or "",
         "is_tenant_child": is_limited_staff(user),
+        "is_portal_client": is_portal_client(user),
     }

@@ -254,4 +254,8 @@ def decide_quotation(quotation, user, approved, comment=""):
     quotation.save(
         update_fields=["status", "decided_by", "decided_at", "decision_comment", "updated_at"]
     )
+    if approved and quotation.customer_id:
+        from portal.services import notify_quotation_approved
+
+        notify_quotation_approved(quotation)
     return quotation
