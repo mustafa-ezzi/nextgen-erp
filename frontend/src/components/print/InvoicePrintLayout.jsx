@@ -1,7 +1,8 @@
 import { amountInWords, formatMoney } from "../../utils/format";
 
-export const INVOICE_ACCENT = "#1f9d55";
-export const INVOICE_ACCENT_SOFT = "#e8f7ee";
+/** NextGen navy + gold letterhead accents (Phase 9). */
+export const INVOICE_ACCENT = "#0b1f3a";
+export const INVOICE_ACCENT_SOFT = "#f8f4e8";
 
 export const DEFAULT_INVOICE_TERMS = [
   "Goods once sold will not be taken back or exchanged.",

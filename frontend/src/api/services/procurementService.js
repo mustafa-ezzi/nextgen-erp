@@ -122,6 +122,11 @@ class ProcurementService {
     return unwrapList(response.data, page, limit);
   }
 
+  async getReceipt(id) {
+    const response = await axiosInstance.get(`${RECEIPT_URL}${id}/`);
+    return response.data.data || response.data;
+  }
+
   async createReceipt(payload) {
     const response = await axiosInstance.post(RECEIPT_URL, payload);
     return {

@@ -51,6 +51,11 @@ const PERM_HOME = {
   reports_sales: "/reports/sales",
   reports_salesman: "/reports/salesman",
   reports_inventory: "/reports/inventory/stock-quantity",
+  reports_project_profitability: "/reports/project-profitability",
+  reports_procurement_pipeline: "/reports/procurement-pipeline",
+  reports_payroll_summary: "/reports/payroll-summary",
+  reports_approvals_audit: "/reports/approvals-audit",
+  reports_consolidated_pack: "/reports/consolidated-pack",
   masters_units: "/masters/units",
   masters_brands: "/masters/brands",
   masters_categories: "/masters/categories",
@@ -151,6 +156,11 @@ export function pathToPermissionKey(pathname) {
   if (p.startsWith("/reports/salesman")) return "reports_salesman";
   if (p.startsWith("/reports/sales")) return "reports_sales";
   if (p.startsWith("/reports/inventory")) return "reports_inventory";
+  if (p.startsWith("/reports/project-profitability")) return "reports_project_profitability";
+  if (p.startsWith("/reports/procurement-pipeline")) return "reports_procurement_pipeline";
+  if (p.startsWith("/reports/payroll-summary")) return "reports_payroll_summary";
+  if (p.startsWith("/reports/approvals-audit")) return "reports_approvals_audit";
+  if (p.startsWith("/reports/consolidated-pack")) return "reports_consolidated_pack";
 
   if (p.startsWith("/settings/staff")) return "tenant_staff_manage";
   if (p.startsWith("/settings/activity-log")) return "tenant_activity_log";

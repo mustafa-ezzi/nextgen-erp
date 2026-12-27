@@ -139,6 +139,11 @@ export const TENANT_UI_PERMISSION_GROUPS = [
       { id: "reports_sales", label: "Sales reports" },
       { id: "reports_salesman", label: "Salesman commissions" },
       { id: "reports_inventory", label: "Inventory stock reports" },
+      { id: "reports_project_profitability", label: "Project profitability" },
+      { id: "reports_procurement_pipeline", label: "Procurement pipeline" },
+      { id: "reports_payroll_summary", label: "Payroll summary" },
+      { id: "reports_approvals_audit", label: "Approvals and audit" },
+      { id: "reports_consolidated_pack", label: "Super Admin consolidated pack" },
     ],
   },
   {

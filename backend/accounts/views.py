@@ -2289,6 +2289,9 @@ class AccountViewSet(ModelViewSet):
             ],
             "recent_activity": recent_activity,
         }
+        from common.dashboard_operations import build_dashboard_operations
+
+        payload["operations"] = build_dashboard_operations(request, tenant_id)
         return Response({"data": payload})
 
     def _get_party_ledger_tenant_ids(self, request):

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   AreaChart,
   Area,
@@ -593,12 +594,67 @@ const mergeJournalHealth = (a, b) => {
   };
 };
 
+const mergePending = (a, b) => {
+  const add = (x, y) => Number(x || 0) + Number(y || 0);
+  return {
+    payment_requests: add(a?.payment_requests, b?.payment_requests),
+    purchase_requests: add(a?.purchase_requests, b?.purchase_requests),
+    quotations: add(a?.quotations, b?.quotations),
+    stock_adjustments: add(a?.stock_adjustments, b?.stock_adjustments),
+    leave_requests: add(a?.leave_requests, b?.leave_requests),
+    total: add(a?.total, b?.total),
+  };
+};
+
+const mergeOperations = (a, b) => {
+  if (!b) return a;
+  if (!a) return b;
+  return {
+    pending_approvals: mergePending(a.pending_approvals, b.pending_approvals),
+    projects: {
+      active: Number(a.projects?.active || 0) + Number(b.projects?.active || 0),
+      on_hold: Number(a.projects?.on_hold || 0) + Number(b.projects?.on_hold || 0),
+      completed: Number(a.projects?.completed || 0) + Number(b.projects?.completed || 0),
+      draft: Number(a.projects?.draft || 0) + Number(b.projects?.draft || 0),
+      highlights: [...(a.projects?.highlights || []), ...(b.projects?.highlights || [])].slice(
+        0,
+        5,
+      ),
+    },
+    procurement: {
+      requests_pending: Number(a.procurement?.requests_pending || 0) + Number(b.procurement?.requests_pending || 0),
+      open_purchase_orders:
+        Number(a.procurement?.open_purchase_orders || 0) +
+        Number(b.procurement?.open_purchase_orders || 0),
+      open_rfqs: Number(a.procurement?.open_rfqs || 0) + Number(b.procurement?.open_rfqs || 0),
+      receipts_total:
+        Number(a.procurement?.receipts_total || 0) + Number(b.procurement?.receipts_total || 0),
+    },
+    inventory_alerts: {
+      low_stock_count:
+        Number(a.inventory_alerts?.low_stock_count || 0) +
+        Number(b.inventory_alerts?.low_stock_count || 0),
+      low_stock_preview: [
+        ...(a.inventory_alerts?.low_stock_preview || []),
+        ...(b.inventory_alerts?.low_stock_preview || []),
+      ].slice(0, 5),
+    },
+    notifications: {
+      recent_audit: [
+        ...(a.notifications?.recent_audit || []),
+        ...(b.notifications?.recent_audit || []),
+      ].slice(0, 8),
+    },
+  };
+};
+
 const mergeDashboards = (d1, d2) => ({
   ...d1,
   kpis: mergeKpis(d1.kpis || {}, d2?.kpis),
   monthly_trends: mergeMonthlyTrends(d1.monthly_trends, d2?.monthly_trends),
   stock_mix: mergeStockMix(d1.stock_mix, d2?.stock_mix),
   journal_health: mergeJournalHealth(d1.journal_health, d2?.journal_health),
+  operations: mergeOperations(d1.operations, d2?.operations),
 });
 
 /* ─── Main page ─────────────────────────────────────────────── */
@@ -747,6 +803,91 @@ const DashboardPage = () => {
                 <KpiTile key={card.label} {...card} index={i} />
               ))}
             </div>
+
+            {dashboard.operations ? (
+              <AnimatedCard delay={40}>
+                <Card className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-[0.22em] text-slate-400">
+                        Operations
+                      </p>
+                      <h3 className="mt-1 text-lg font-bold text-slate-900">
+                        Approvals, projects, procurement &amp; stock
+                      </h3>
+                    </div>
+                    <Link
+                      to="/reports/approvals-audit"
+                      className="text-sm font-semibold text-blue-700 hover:underline"
+                    >
+                      Full operations reports →
+                    </Link>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    <div className="rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3">
+                      <p className="text-[10px] font-bold uppercase text-amber-800/70">
+                        Pending approvals
+                      </p>
+                      <p className="mt-1 text-2xl font-extrabold text-amber-950">
+                        {count(dashboard.operations.pending_approvals?.total)}
+                      </p>
+                      <p className="mt-1 text-xs text-amber-900/80">
+                        Pay {dashboard.operations.pending_approvals?.payment_requests} · PR{" "}
+                        {dashboard.operations.pending_approvals?.purchase_requests} · QT{" "}
+                        {dashboard.operations.pending_approvals?.quotations}
+                      </p>
+                    </div>
+                    <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3">
+                      <p className="text-[10px] font-bold uppercase text-slate-400">Projects</p>
+                      <p className="mt-1 text-2xl font-extrabold text-slate-900">
+                        {count(dashboard.operations.projects?.active)} active
+                      </p>
+                      <p className="mt-1 text-xs text-slate-500">
+                        On hold {dashboard.operations.projects?.on_hold} · Done{" "}
+                        {dashboard.operations.projects?.completed}
+                      </p>
+                    </div>
+                    <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3">
+                      <p className="text-[10px] font-bold uppercase text-slate-400">
+                        Procurement
+                      </p>
+                      <p className="mt-1 text-2xl font-extrabold text-slate-900">
+                        {count(dashboard.operations.procurement?.open_purchase_orders)} open POs
+                      </p>
+                      <p className="mt-1 text-xs text-slate-500">
+                        RFQs {dashboard.operations.procurement?.open_rfqs}
+                      </p>
+                    </div>
+                    <Link
+                      to="/inventory/low-stock"
+                      className="rounded-2xl border border-rose-200 bg-rose-50/80 px-4 py-3 hover:border-rose-300"
+                    >
+                      <p className="text-[10px] font-bold uppercase text-rose-800/70">
+                        Low stock
+                      </p>
+                      <p className="mt-1 text-2xl font-extrabold text-rose-950">
+                        {count(dashboard.operations.inventory_alerts?.low_stock_count)}
+                      </p>
+                      <p className="mt-1 text-xs text-rose-900/80">View alerts →</p>
+                    </Link>
+                  </div>
+                  {(dashboard.operations.projects?.highlights || []).length > 0 ? (
+                    <div className="grid gap-2 md:grid-cols-2">
+                      {dashboard.operations.projects.highlights.map((project) => (
+                        <Link
+                          key={project.id}
+                          to={`/projects/${project.id}`}
+                          className="rounded-xl border border-slate-100 px-3 py-2 text-sm hover:border-blue-200"
+                        >
+                          <span className="font-semibold text-slate-800">{project.name}</span>
+                          <span className="text-slate-400"> · {project.progress_percent}%</span>
+                        </Link>
+                      ))}
+                    </div>
+                  ) : null}
+                </Card>
+              </AnimatedCard>
+            ) : null}
 
             {/* ── Row 2: Pie + Stock/Journal + Monthly snapshot ── */}
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

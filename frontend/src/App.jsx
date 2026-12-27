@@ -116,6 +116,11 @@ import PortalQuotationDetailPage from "./pages/portal/PortalQuotationDetailPage"
 import PortalDocumentsPage from "./pages/portal/PortalDocumentsPage";
 import PortalNotificationsPage from "./pages/portal/PortalNotificationsPage";
 import ClientPortalAccessPage from "./pages/settings/ClientPortalAccessPage";
+import ProjectProfitabilityReportPage from "./pages/reports/ProjectProfitabilityReportPage";
+import ProcurementPipelineReportPage from "./pages/reports/ProcurementPipelineReportPage";
+import PayrollSummaryReportPage from "./pages/reports/PayrollSummaryReportPage";
+import ApprovalsAuditReportPage from "./pages/reports/ApprovalsAuditReportPage";
+import ConsolidatedPackReportPage from "./pages/reports/ConsolidatedPackReportPage";
 
 const PortalProtected = ({ children }) => {
   const { token, isPortalClient } = useAuth();
@@ -335,6 +340,17 @@ const App = () => (
           path="reports/inventory/item-ledger"
           element={<ItemLedgerReportPage />}
         />
+        <Route
+          path="reports/project-profitability"
+          element={<ProjectProfitabilityReportPage />}
+        />
+        <Route
+          path="reports/procurement-pipeline"
+          element={<ProcurementPipelineReportPage />}
+        />
+        <Route path="reports/payroll-summary" element={<PayrollSummaryReportPage />} />
+        <Route path="reports/approvals-audit" element={<ApprovalsAuditReportPage />} />
+        <Route path="reports/consolidated-pack" element={<ConsolidatedPackReportPage />} />
         <Route path="reports/coa-completeness" element={<CoaCompletenessReportPage />} />
         <Route path="warehouses" element={<WarehousePage />} />
         <Route path="opening-stock" element={<OpeningStockPage />} />

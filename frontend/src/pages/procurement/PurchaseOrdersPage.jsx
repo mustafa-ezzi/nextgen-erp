@@ -6,6 +6,9 @@ import FormInput from "../../components/ui/FormInput";
 import StateView from "../../components/StateView";
 import procurementService from "../../api/services/procurementService";
 import supplierService from "../../api/services/supplierService";
+import dimensionService from "../../api/services/dimensionService";
+import PurchaseOrderPrintModal from "../../components/procurement/PurchaseOrderPrintModal";
+import { dimensionToCompanyConfig } from "../../utils/dimensionCompany";
 import { formatDecimal } from "../../utils/format";
 import { useToast } from "../../context/ToastContext";
 import { useAuth } from "../../context/AuthContext";
@@ -28,6 +31,8 @@ const PurchaseOrdersPage = () => {
   const [supplierId, setSupplierId] = useState("");
   const [quoteId, setQuoteId] = useState("");
   const [rates, setRates] = useState({});
+  const [printModal, setPrintModal] = useState(null);
+  const [printLoadingId, setPrintLoadingId] = useState("");
   const selectedRequest = approvedRequests.find((row) => row.id === requestId);
   const openApprovedRequests = approvedRequests.filter(
     (request) => !orders.some((order) => order.purchase_request === request.id),
@@ -76,6 +81,26 @@ const PurchaseOrdersPage = () => {
         rfqNumber: rfq.rfq_number,
       })),
     );
+
+  const handlePrint = async (order) => {
+    setPrintLoadingId(order.id);
+    try {
+      const [fullOrder, dimensions] = await Promise.all([
+        procurementService.getOrder(order.id),
+        dimensionService.list(),
+      ]);
+      const dimension =
+        dimensions.find((item) => item.code === fullOrder.tenant_id) || dimensions[0];
+      setPrintModal({
+        order: fullOrder,
+        company: dimensionToCompanyConfig(dimension),
+      });
+    } catch (printError) {
+      toast.error(parseApiError(printError).message || "Failed to open print preview");
+    } finally {
+      setPrintLoadingId("");
+    }
+  };
 
   const issueOrder = async () => {
     try {
@@ -185,6 +210,7 @@ const PurchaseOrdersPage = () => {
                   <th className="px-4 py-3">Supplier</th>
                   <th className="px-4 py-3">Amount</th>
                   <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3">Print</th>
                   <th className="px-4 py-3">Receive</th>
                 </tr>
               </thead>
@@ -196,6 +222,17 @@ const PurchaseOrdersPage = () => {
                     <td className="px-4 py-3">{order.supplier?.business_name}</td>
                     <td className="px-4 py-3">{formatDecimal(order.gross_amount)}</td>
                     <td className="px-4 py-3">{order.status}</td>
+                    <td className="px-4 py-3">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        disabled={printLoadingId === order.id}
+                        onClick={() => handlePrint(order)}
+                      >
+                        Print
+                      </Button>
+                    </td>
                     <td className="px-4 py-3">
                       {order.status !== "RECEIVED" && order.status !== "CANCELLED" ? (
                         <Link className="font-semibold underline" to={`/procurement/receipts?order=${order.id}`}>
@@ -212,6 +249,13 @@ const PurchaseOrdersPage = () => {
           </div>
         </StateView>
       </Card>
+      {printModal ? (
+        <PurchaseOrderPrintModal
+          order={printModal.order}
+          company={printModal.company}
+          onClose={() => setPrintModal(null)}
+        />
+      ) : null}
     </div>
   );
 };

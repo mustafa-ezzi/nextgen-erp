@@ -4,10 +4,10 @@
 **Current product:** NextGen ERP (built on the existing trading / manufacturing ERP)  
 **Target:** NextGen ERP for NextGen Engineering Works + AL ABBAS
 
-**Standing:** about **82%** of the NextGen brief. Phase 0 through Phase 8 are in place.
+**Standing:** about **90%** of the NextGen brief. Phase 0 through Phase 9 are in place.
 
 The existing app already does accounts, multi-company ledgers, sales, purchases, inventory, projects, and quotations.  
-The new ERP still needs HR polish and Phase 9 dashboard/reports on top of that.
+The new ERP still needs HR polish and Phase 10 go-live testing on top of that.
 
 Brief Section 8 lists GRN, payment approvals, and role checks as already done. Payment approvals and GRN are now implemented.
 
@@ -32,8 +32,9 @@ Brief Section 8 lists GRN, payment approvals, and role checks as already done. P
 | Reports | Financial, aging, sales, inventory reports. Separate and combined company view. Approved payment vouchers and GRN supplier bills appear in day book, GL, cash flow, expense analysis |
 | Settings | Staff users, module permissions, activity log, **client portal access** (per customer login + SMS OTP) |
 | Client portal | `/portal` — customer-scoped projects (progress, site photos), approved quotations, shared documents, in-app notifications; login via email/password or mobile OTP; staff enable access under Admin → Client portal |
-| Dashboard | Sales, profit, purchases, receivables, payables, charts |
-| Documents | Auto numbers for invoices, orders, receipts, payment docs, payment requests `PR-#####`, payment vouchers `PV-#####`, purchase requests `PREQ-#####`, RFQs `RFQ-#####`, purchase orders `PO-#####`, goods receipts `GRN-#####`, GRN supplier bills `PINV-#####`, stock transfers `TRF-#####`, material issues `ISS-#####`, stock adjustments `ADJ-#####`, projects `PRJ-#####`, enquiries `ENQ-#####`, quotations `QT-#####`. Print layouts exist |
+| Dashboard | Sales, profit, purchases, receivables, payables, charts; **operations** tile (pending approvals, projects, procurement, low stock, audit feed) |
+| Reports (operations) | Project profitability, procurement pipeline, payroll summary, approvals & audit, Super Admin consolidated pack (`/api/reports/…`) |
+| Documents | Auto numbers for invoices, orders, receipts, payment docs, payment requests `PR-#####`, payment vouchers `PV-#####`, purchase requests `PREQ-#####`, RFQs `RFQ-#####`, purchase orders `PO-#####`, goods receipts `GRN-#####`, GRN supplier bills `PINV-#####`, stock transfers `TRF-#####`, material issues `ISS-#####`, stock adjustments `ADJ-#####`, projects `PRJ-#####`, enquiries `ENQ-#####`, quotations `QT-#####`. **NextGen navy/gold letterhead** on prints; branded **PO** and **GRN** print from procurement screens |
 
 ---
 
@@ -42,10 +43,8 @@ Brief Section 8 lists GRN, payment approvals, and role checks as already done. P
 | Area | What’s missing |
 | --- | --- |
 | Roles | Department Manager limits beyond module permissions |
-| Dashboard | Projects, pending approvals, procurement, inventory alerts, notifications |
-| HR | Employee profiles, attendance, leave, payroll, allowances, deductions, salary slips |
-| Reports | Consolidated project profitability, procurement pipeline, payroll, approval/audit, Super Admin consolidated pack |
-| Documents | Salary slips, NextGen letterhead. PO and GRN numbers exist; branded PO print is still missing |
+| HR | Employee profiles, attendance, leave, payroll, allowances, deductions, salary slips (module exists; brief polish / UAT) |
+| Documents | Salary slips letterhead parity with other NextGen prints |
 
 Photo upload is built. Live site photos still need the Cloudflare R2 bucket name, public URL, account ID, access key, and secret on the server.
 
@@ -113,11 +112,11 @@ Keep finance, ledgers, customers, suppliers, invoices, stock balances, and repor
 - Photos, progress, quotations, documents, in-app notifications
 - Staff: **Admin → Client portal** to enable access per customer; quotation approval notifies the client
 
-### Phase 9 — Dashboard, reports, documents
+### Phase 9 — Dashboard, reports, documents *(done)*
 
-- Dashboard shows projects, approvals, stock, notifications
-- Add missing reports and Super Admin consolidated pack
-- Auto numbers and NextGen print for all official documents
+- Dashboard **operations** section: pending approvals, projects, procurement, low stock, recent audit
+- Reports: project profitability, procurement pipeline, payroll summary, approvals & audit, Super Admin consolidated pack
+- NextGen letterhead on prints; **PO** and **GRN** print previews on procurement pages
 
 ### Phase 10 — Test and go live
 
@@ -133,6 +132,6 @@ Keep finance, ledgers, customers, suppliers, invoices, stock balances, and repor
 
 **Keep:** finance, multi-company ledgers, customers/suppliers, invoices, stock, reports, login shell.
 
-**Build:** HR completion, dashboard/reports (Phase 9).
+**Build:** HR polish, go-live test pack (Phase 10).
 
 **Result:** one NextGen ERP that runs daily work for NextGen Engineering Works and AL ABBAS, with separate ledgers and proper approvals.

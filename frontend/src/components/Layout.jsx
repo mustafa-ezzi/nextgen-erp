@@ -581,6 +581,42 @@ const navigation = [
         ],
       },
       {
+        id: "nextgen-operations",
+        label: "NextGen Operations",
+        items: [
+          {
+            to: "/reports/project-profitability",
+            label: "Project Profitability",
+            icon: icons.reports,
+            perm: "reports_project_profitability",
+          },
+          {
+            to: "/reports/procurement-pipeline",
+            label: "Procurement Pipeline",
+            icon: icons.reports,
+            perm: "reports_procurement_pipeline",
+          },
+          {
+            to: "/reports/payroll-summary",
+            label: "Payroll Summary",
+            icon: icons.reports,
+            perm: "reports_payroll_summary",
+          },
+          {
+            to: "/reports/approvals-audit",
+            label: "Approvals & Audit",
+            icon: icons.reports,
+            perm: "reports_approvals_audit",
+          },
+          {
+            to: "/reports/consolidated-pack",
+            label: "Consolidated Pack",
+            icon: icons.reports,
+            perm: "reports_consolidated_pack",
+          },
+        ],
+      },
+      {
         id: "report-setup",
         label: "Setup",
         items: [

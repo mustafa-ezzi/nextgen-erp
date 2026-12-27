@@ -5,6 +5,9 @@ import Button from "../../components/ui/Button";
 import FormInput from "../../components/ui/FormInput";
 import StateView from "../../components/StateView";
 import procurementService from "../../api/services/procurementService";
+import dimensionService from "../../api/services/dimensionService";
+import GoodsReceiptPrintModal from "../../components/procurement/GoodsReceiptPrintModal";
+import { dimensionToCompanyConfig } from "../../utils/dimensionCompany";
 import { formatDecimal } from "../../utils/format";
 import { useToast } from "../../context/ToastContext";
 import { useAuth } from "../../context/AuthContext";
@@ -24,6 +27,8 @@ const GoodsReceiptsPage = () => {
   const [error, setError] = useState("");
   const [orderId, setOrderId] = useState(searchParams.get("order") || "");
   const [lines, setLines] = useState([]);
+  const [printModal, setPrintModal] = useState(null);
+  const [printLoadingId, setPrintLoadingId] = useState("");
   const selectedOrder = useMemo(
     () => orders.find((order) => order.id === orderId),
     [orders, orderId],
@@ -76,6 +81,26 @@ const GoodsReceiptsPage = () => {
     setLines((current) =>
       current.map((line, lineIndex) => (lineIndex === index ? { ...line, ...patch } : line)),
     );
+  };
+
+  const handlePrint = async (receipt) => {
+    setPrintLoadingId(receipt.id);
+    try {
+      const [fullReceipt, dimensions] = await Promise.all([
+        procurementService.getReceipt(receipt.id),
+        dimensionService.list(),
+      ]);
+      const dimension =
+        dimensions.find((item) => item.code === fullReceipt.tenant_id) || dimensions[0];
+      setPrintModal({
+        receipt: fullReceipt,
+        company: dimensionToCompanyConfig(dimension),
+      });
+    } catch (printError) {
+      toast.error(parseApiError(printError).message || "Failed to open print preview");
+    } finally {
+      setPrintLoadingId("");
+    }
   };
 
   const postReceipt = async () => {
@@ -171,6 +196,7 @@ const GoodsReceiptsPage = () => {
                   <th className="px-4 py-3">PO</th>
                   <th className="px-4 py-3">Supplier</th>
                   <th className="px-4 py-3">Bill</th>
+                  <th className="px-4 py-3">Print</th>
                 </tr>
               </thead>
               <tbody>
@@ -188,6 +214,17 @@ const GoodsReceiptsPage = () => {
                         "—"
                       )}
                     </td>
+                    <td className="px-4 py-3">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        disabled={printLoadingId === receipt.id}
+                        onClick={() => handlePrint(receipt)}
+                      >
+                        Print
+                      </Button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -195,6 +232,13 @@ const GoodsReceiptsPage = () => {
           </div>
         </StateView>
       </Card>
+      {printModal ? (
+        <GoodsReceiptPrintModal
+          receipt={printModal.receipt}
+          company={printModal.company}
+          onClose={() => setPrintModal(null)}
+        />
+      ) : null}
     </div>
   );
 };
