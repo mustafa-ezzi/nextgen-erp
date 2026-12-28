@@ -26,3 +26,15 @@ To recreate these users on the backend:
 ```bash
 python manage.py seed_users
 ```
+
+To preload QA demo suppliers, customers, warehouses, projects, stock, enquiry, HR employee, and portal login (search **QA Demo** in the app):
+
+```bash
+# Local
+py -3 manage.py seed_qa_data
+
+# Railway (from backend folder, production DB)
+railway run --environment production py -3 manage.py seed_qa_data
+```
+
+Portal test user: `qa-portal@demo.test` / `qaPortal123` (see `docs/USER_GUIDE.txt` Section A2).

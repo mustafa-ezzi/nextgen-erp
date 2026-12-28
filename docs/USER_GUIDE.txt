@@ -1,157 +1,450 @@
-NEXTGEN ERP — USER GUIDE
-=======================
+NEXTGEN ERP — QA TESTER GUIDE
+=============================
 
-This guide covers the setup that is live now.
-App: https://nextgen-erp.up.railway.app
+Purpose
+-------
+This document is for QA testers. It explains how to sign in, where each feature
+lives in the app, and step-by-step flows to verify behaviour. When behaviour
+differs by role, that is called out.
 
-Test logins
------------
-Super Admin          admin@nextgen.test     nextgen123
-General Manager      gm@nextgen.test        nextgen123
-Department Manager   dm@nextgen.test        nextgen123
-NextGen staff        staff@nextgen.test     nextgen123
-AL ABBAS staff       alabbas@test.com       alabbas123
+Production / staging URL (if deployed):
+  https://nextgen-erp.up.railway.app
 
+Staff ERP login:
+  /login
 
-1. Login and companies
-----------------------
-- Sign in with email and password.
-- Use the Division switcher at the top:
-  All divisions / NextGen Engineering Works / AL ABBAS.
-- NextGen and AL ABBAS keep separate ledgers.
-- Super Admin and GM see every module.
-- Department Manager and Employee see only the modules given to them.
-- Staff cannot approve their own payment, purchase, or stock adjustment.
+Client portal (customers only):
+  /portal/login
 
 
-2. First-time setup
+SECTION A — TEST ACCOUNTS (seed data)
+-------------------------------------
+
+Use these after `python manage.py seed_users` on the backend (or equivalent on Railway).
+
+Role                  Email                  Password      Notes
+----                  -----                  --------      -----
+Super Admin           admin@nextgen.test     nextgen123    All modules; both divisions
+General Manager       gm@nextgen.test        nextgen123    Same approval powers as SA for payments/PR/quotations
+Department Manager    dm@nextgen.test        nextgen123    Limited modules (see Staff access)
+NextGen staff         staff@nextgen.test     nextgen123    Employee; cannot approve own requests
+AL ABBAS staff        alabbas@test.com       alabbas123    AL ABBAS division only
+
+QA checks for login:
+  1. Open /login. Enter email + password. Expect land on Dashboard.
+  2. Wrong password → error; no access.
+  3. Client portal users must use /portal/login (ERP login rejects them).
+
+
+SECTION A2 — PRE-LOADED QA DEMO DATA (Railway / staging)
+--------------------------------------------------------
+
+On the deployed backend, run once (or after a fresh DB):
+
+  railway run --environment production py -3 manage.py seed_qa_data
+
+Local SQLite:
+
+  USE_SQLITE=1 py -3 manage.py migrate
+  py -3 manage.py seed_users
+  py -3 manage.py seed_qa_data
+
+The command is idempotent. Search lists for the prefix **QA Demo** (both divisions: NextGen Engineering Works and AL ABBAS).
+
+  Record                         How to find it
+  ------                         --------------
+  Customer                       QA Demo - Acme Construction
+  Supplier                       QA Demo - National Steel
+  Central warehouse              QA Demo Central Store
+  Finished good (SKU)            QA-FG-001 — QA Demo Steel Plate
+  Raw material                   QA Demo Rebar 12mm
+  Salesman code                  QA-SM
+  Project                        QA Demo Highway Package (+ project store warehouse)
+  Sales enquiry                  QA Demo Bridge expansion enquiry
+  HR employee                    QA-EMP-001
+  Opening stock                  100 units FG in QA Demo Central Store (approved adjustment)
+
+Client portal (NextGen division only, linked to the QA customer):
+
+  Email:    qa-portal@demo.test
+  Password: qaPortal123
+  URL:      /portal/login
+
+If masters are missing, ask an admin to re-run seed_qa_data. You can skip portal or stock:
+
+  py -3 manage.py seed_qa_data --skip-portal
+  py -3 manage.py seed_qa_data --skip-stock
+  py -3 manage.py seed_qa_data --tenants NEXTGEN_ENGINEERING
+
+
+SECTION B — NAVIGATION BASICS
+-----------------------------
+
+Division switcher (top bar)
+  - All divisions / NextGen Engineering Works / AL ABBAS
+  - Ledgers, stock, and many reports respect the active division.
+  - QA: Run the same report for one division vs All; totals should differ when data exists in both.
+
+Roles (what QA should verify)
+  - Super Admin & General Manager: full modules + can approve payments, purchase requests, quotations, stock adjustments, leave (HR).
+  - Department Manager & Employee: only menus allowed under Admin → Staff access.
+  - Staff cannot approve their own payment request, purchase request, or stock adjustment.
+  - Staff typically see only customers/suppliers they created (org admins see all).
+
+Main menu areas (left sidebar)
+  - Dashboard
+  - Purchase, Procurement, Inventory, Projects, Sales, Bank, Payments
+  - HR & payroll
+  - Reports (financial + NextGen Operations)
+  - Admin (masters, staff, client portal, go-live)
+  - Support
+
+
+SECTION C — FIRST-TIME / MASTER DATA (ORG ADMIN)
+------------------------------------------------
+
+Skip most of this on Railway if Section A2 seed data is present — pick **QA Demo** records instead of creating new ones.
+
+Do this once per division before transaction testing (greenfield / empty DB only).
+
+Step C1 — Warehouses
+  Menu: Admin → Warehouses (or Warehouses under masters)
+  1. Create at least one Central warehouse.
+  2. Optional: create a Project store linked to a project later.
+  Expected: warehouse appears in purchase requests, GRN, transfers, issues.
+
+Step C2 — Items
+  1. Admin → Units, Categories, Brands (if used).
+  2. Raw Materials and/or Products (finished goods).
+  3. Set reorder level on items if testing Low Stock alerts.
+  Expected: items selectable on purchase lines, invoices, material issues.
+
+Step C3 — Chart of accounts
+  Menu: Admin → Chart of Accounts
+  Expected: bank, inventory, payable, expense accounts exist (seed may create defaults).
+
+Step C4 — Parties
+  1. Sales → Customers: create customer (search bar in page header).
+  2. Purchase → Suppliers: create supplier (search bar in page header).
+  Expected: customer on enquiry/quotation/project; supplier on PO/GRN.
+
+Step C5 — Opening stock (optional)
+  Menu: Purchase → Opening Stock, OR Inventory → Stock Adjustments (approved by GM/SA).
+  Expected: stock quantity > 0 before material issue tests without GRN.
+
+Step C6 — Staff access
+  Menu: Admin → Staff access
+  1. Create or edit a child user: role, home division, module checkboxes.
+  2. Log in as that user; confirm only allowed menus appear.
+  Expected: server also blocks API (not only hidden menu).
+
+
+SECTION D — DASHBOARD (QA)
+--------------------------
+
+Menu: Dashboard (home)
+
+Step D1 — KPI tiles
+  1. Note Total Sales, Profit, Purchase, Receivables, Payables.
+  2. Change period filter (today / week / month / all) if shown.
+  Expected: values refresh without error.
+
+Step D2 — Operations block (Phase 9)
+  1. Check Pending approvals count.
+  2. Projects active / on hold.
+  3. Open PO count, Low stock count.
+  4. Click links: Approvals audit report, Low stock list.
+  Expected: counts match real pending items after you create test data.
+
+Step D3 — Division scope
+  1. Switch division; reload dashboard.
+  Expected: numbers change per division; “All divisions” merges views.
+
+
+SECTION E — PROJECTS (STEP-BY-STEP)
+----------------------------------
+
+Menu: Projects → All projects
+
+Step E1 — Create project
+  1. New project.
+  2. Customer, site, manager, budget, estimated cost, contract value.
+  3. Add team members, budget lines, stages. Save.
+  Expected: number PRJ-#####; project visible to manager/team/admin.
+
+Step E2 — Site work on project
+  1. Open project detail.
+  2. Add expense, daily site update (work done, progress %).
+  3. Upload site photo (requires R2 env on server; otherwise upload may fail).
+  Expected: progress updates; photo URL stored when R2 configured.
+
+Step E3 — Profitability
+  1. On project detail, open profitability / costing section.
+  Expected: budget vs material cost (from issues) vs expenses vs billed amount.
+
+Step E4 — Access control
+  1. Log in as staff NOT on project team.
+  Expected: project not listed or 404 on direct URL.
+
+
+SECTION F — PROCUREMENT (STEP-BY-STEP)
+--------------------------------------
+
+Menu: Purchase → Purchase Requests / RFQs / Purchase Orders / Goods Receipts
+
+Flow F1 — Full procurement (happy path)
+  1. Staff: Purchase Requests → Create.
+     - Warehouse, purpose, lines (product/raw material + qty).
+     - Optional: link Project.
+  2. GM or SA: open same request → Approve.
+     - Staff cannot approve own request (expect 403/400).
+  3. RFQs: create RFQ from approved request; add supplier quote OR skip quote.
+  4. Purchase Orders: issue PO from approved request (+ quote or direct supplier rates).
+  5. Goods Receipts: select open PO → enter received / accepted / rejected qty → Post.
+  Expected:
+     - Only ACCEPTED qty increases stock.
+     - Supplier bill (PINV-#####) created from GRN.
+     - PO status moves toward RECEIVED / PARTIAL as appropriate.
+
+Flow F2 — Print documents
+  1. Purchase Orders list → Print on a PO.
+  2. Goods Receipts list → Print on a GRN.
+  Expected: NextGen letterhead preview; line quantities and amounts.
+
+Flow F3 — Negative tests
+  1. Staff approves own purchase request → must fail.
+  2. GRN with accepted qty 0 → stock unchanged.
+
+
+SECTION G — INVENTORY OPERATIONS (STEP-BY-STEP)
+------------------------------------------------
+
+Menu: Inventory
+
+Step G1 — Stock transfer (TRF-#####)
+  1. From warehouse A to B; post.
+  Expected: quantities move; appears in stock history.
+
+Step G2 — Material issue to project (ISS-#####)
+  1. Choose warehouse with stock, project, lines, qty.
+  Expected: stock down; project material cost increases in profitability.
+
+Step G3 — Stock adjustment (ADJ-#####)
+  1. Staff: create adjustment (increase/decrease).
+  2. GM/SA: approve (not self-approval).
+  Expected: stock changes only after approval.
+
+Step G4 — Low stock & history
+  1. Inventory → Low Stock: items at/below reorder level.
+  2. Stock History: audit trail of movements.
+  Expected: matches transfers, issues, GRN, adjustments.
+
+
+SECTION H — SALES & CRM (STEP-BY-STEP)
+--------------------------------------
+
+Menu: Sales → Enquiries, Quotations, Orders, Invoices
+
+Flow H1 — Enquiry to project
+  1. Staff (with sales_crm): Enquiries → New (customer, title, date).
+  2. Quotations → New from enquiry; add lines, discounts; save.
+  3. Submit quotation for approval.
+  4. GM/SA: approve quotation (submitter cannot approve own).
+  5. Convert to sales order.
+  6. Create project from quotation.
+  Expected: ENQ-#####, QT-#####; order created; PRJ-##### linked to customer.
+
+Flow H2 — Print quotation
+  1. Quotation detail → Print.
+  Expected: branded quotation PDF preview.
+
+Flow H3 — Invoice & receipt
+  1. Sales invoice (optional project link).
+  2. Bank → Bank Receipts against customer.
+  Expected: AR reduces; reports show sale.
+
+
+SECTION I — PAYMENTS (STEP-BY-STEP)
+-----------------------------------
+
+Menu: Payments → Payment Requests / Approvals / Vouchers
+
+Flow I1 — Payment approval
+  1. Staff: Payment Requests → Create (payee, amount, bank, expense account).
+  2. GM/SA: Approvals → Approve (not own request).
+  Expected: PR-##### pending → approved; PV-##### issued; journal posted.
+
+Flow I2 — Reports
+  1. Reports → Day Book for today.
+  Expected: voucher reference appears.
+  2. Dashboard operations: pending payment count decreases.
+
+Flow I3 — Reject
+  1. GM/SA: Reject with reason.
+  Expected: no voucher; no payment journal.
+
+
+SECTION J — HR & PAYROLL (STEP-BY-STEP)
+---------------------------------------
+
+Menu: HR (module permission: hr)
+
+Step J1 — Employee profile
+  1. HR → Employees → Create (number, name, salary, optional link to login user).
+  Expected: employee list; edit saves.
+
+Step J2 — Attendance & leave
+  1. Attendance: mark present/absent for dates.
+  2. Leave: staff submit; GM/SA approve or reject pending leave.
+  Expected: leave status changes; dashboard operations may show pending leave.
+
+Step J3 — Payroll
+  1. HR → Payroll → create run (period, accounts).
+  2. Rebuild lines; post payroll.
+  Expected: PAY-#####; posted status; journal to finance (when configured).
+  3. Open payroll detail → print salary slip for an employee line.
+  Expected: printable slip (letterhead may differ from other docs — known polish item).
+
+
+SECTION K — CLIENT PORTAL (STEP-BY-STEP)
+----------------------------------------
+
+Staff setup
+  Menu: Admin → Client portal
+  1. Pick customer, email, password (min 6 chars), mobile for OTP.
+  2. Save access.
+  Expected: one portal login per customer.
+
+Client login
+  URL: /portal/login
+  1. Email + password OR mobile OTP (OTP in server logs when DEBUG; SMS webhook in production).
+  2. ERP login (/login) must reject this user.
+
+Client QA flows
+  1. Projects: only that customer’s projects; open detail → stages, updates, photos.
+  2. Quotations: approved/negotiating/converted only.
+  3. Documents: staff-shared files.
+  4. Notifications: e.g. after quotation approved by staff.
+  Expected: no access to other customers’ data; no ERP menus.
+
+
+SECTION L — REPORTS
 -------------------
-Admin menu:
-- Units, Brands, Categories
-- Raw Materials, Products, Assembly Process
-- Warehouses: Central warehouse or Project store
-- Chart of Accounts
-- Rate Lists
-- Staff access: create users, role, company, and module permissions
-- Company access and Activity log
 
-Create customers under Sales, suppliers under Purchase.
-Put opening stock in Purchase > Opening Stock, or use a stock adjustment.
+Financial (Reports menu)
+  - Balance Sheet, P&L, Trial Balance, GL, Day Book, Cash Flow, Aging, Sales, Inventory, etc.
+  QA: pick date range and division; export/print where available.
 
+NextGen Operations (Reports → NextGen Operations)
+  1. Project profitability — all projects budget/actual/billed/profit.
+  2. Procurement pipeline — counts by status; open POs.
+  3. Payroll summary — runs and net pay.
+  4. Approvals & audit — pending queues + recent audit log.
+  5. Consolidated pack — Super Admin / GM only; all divisions snapshot.
 
-3. Projects
------------
-Projects > All projects > New project
-- Enter client, site, manager, budget, estimated cost, contract value
-- Add team, stages, and budget lines
-- Open the project to add expenses, daily updates, and site photos
-- Photos need Cloudflare R2 on the server. The database stores only the image URL
-- Project screen shows budget vs actual vs billed
-
-Link work to a project:
-- Warehouse project store
-- Purchase request
-- Material issue
-- Sales invoice
-
-Material issued to a project is added to that project's actual cost.
+Permission: child users need matching reports_* checkboxes in Staff access.
 
 
-4. Procurement and receiving
-----------------------------
-Purchase > Purchase Requests
-1. Staff create a request (warehouse, optional project, items, purpose)
-2. Super Admin or GM approves it on Purchase Requests
-3. Create an RFQ from the approved request and enter supplier rates
-4. Issue a Purchase Order
-5. Goods Receipt: enter received / accepted / rejected qty
-   Only accepted quantity increases stock
-6. Receiving creates the supplier bill automatically
-
-Direct purchase invoices still work under Purchase > Invoices.
-
-
-5. Inventory operations
------------------------
-Inventory menu:
-- Stock Transfers: move stock between stores (TRF-#####)
-- Material Issues: issue stock to a project (ISS-#####)
-- Stock Adjustments: request increase/decrease (ADJ-#####)
-  Super Admin or GM must approve. You cannot approve your own.
-- Low Stock: items below the alert level
-- Stock History: full movement trail
-
-Warehouses can be a central store or a project store.
-
-
-6. Sales
---------
-Sales menu:
-- Enquiries: capture a customer or prospect request (`ENQ-#####`)
-- Quotations: price the work (`QT-#####`), add negotiation notes, revise, print
-- Super Admin or GM approves a quotation. You cannot approve your own
-- Convert an approved quotation to a sales order, then create the project
-- Customers, Salesmen
-- Orders, then Invoices (optional project link)
-- Returns
-- Print invoice / delivery challan from the invoice
-
-Record customer money in Bank > Bank Receipts.
-
-
-7. Payments and approvals
+SECTION M — ADMIN & AUDIT
 -------------------------
-Payments > Payment Requests
-1. Staff create a request
-2. Super Admin or GM opens Approvals and approves or rejects
-3. Approval creates a Payment Voucher and posts the journal
 
-You cannot approve your own request.
-Payment Vouchers shows issued vouchers.
+Activity log
+  Menu: Admin → Activity log
+  Expected: login, approve, create actions recorded.
 
+Company access
+  Super Admin: assign Super Admin role (with confirmation/audit).
 
-8. Bank and accounts
---------------------
-Bank menu:
-- Bank Payments, Bank Receipts
-- Expenses, Journal Vouchers, Bank Transfers
-- Commission Vouchers
-
-These post to the company ledger. Use Reports to check the result.
+Support
+  Menu: Support — submit inquiry (if enabled).
 
 
-9. Reports
-----------
-Reports menu:
-- Balance Sheet, Profit & Loss, Comparative P&L
-- Trial Balance, General Ledger, Day Book, Cash Flow
-- Inter-company Cash, Expense Analysis
-- COA Ledger, Account Statement, Party Ledger
-- Aging (AR / AP)
-- Sales reports
-- Stock by Quantity, Stock by Valuation
+SECTION N — GO-LIVE CHECKLIST (QA / SUPER ADMIN)
+------------------------------------------------
 
-Pick one company or All divisions before running a combined view.
+Menu: Admin → Go-live checklist  (/settings/go-live)
+  Visible to Super Admin and General Manager only.
 
+Step N1 — Environment readiness
+  1. Open page; review pass / warn / fail (DEBUG, SECRET_KEY, DB, CORS, R2, portal SMS).
+  Expected: no FAIL items before production launch.
 
-10. Typical daily flow
-----------------------
-Sales job:
-  Enquiry -> quotation -> negotiate / revise -> Super Admin / GM approval
-  -> sales order -> project -> site progress -> invoice -> payment
+Step N2 — Automated UAT (backend)
+  On server or locally with Postgres/SQLite:
+    python manage.py test common.test_go_live_flows
+  Covers:
+    Flow 1 — Project → purchase → GRN → material issue → costing
+    Flow 2 — Enquiry → quotation → order → project → portal login
+    Flow 3 — Payment request → approval → voucher → day book / dashboard
+    Security — portal user blocked from ERP login
 
-Project job:
-  Create project -> purchase request -> approve -> RFQ -> PO -> GRN
-  -> material issue to project -> site update / expense / photo
-  -> sales invoice linked to project -> check project profit
-
-Payment:
-  Payment request -> Super Admin / GM approval -> voucher -> reports
-
-Stock correction:
-  Staff create adjustment -> Super Admin / GM approve -> stock history
+Step N3 — Manual smoke (tick on checklist page)
+  - Mobile: dashboard, approvals, project detail usable on phone.
+  - Division switcher: NextGen vs AL ABBAS data isolation.
+  - Railway: deploy green, migrations applied, env vars set.
 
 
-Not in this version yet
------------------------
-HR and payroll, client portal, and the full Super Admin report pack.
+SECTION O — THREE END-TO-END UAT SCRIPTS (COPY FOR TEST CASES)
+--------------------------------------------------------------
+
+SCRIPT 1 — Project costing chain
+  1. Create project with budget line (Projects).
+  2. Purchase request linked to project → GM approve → PO → GRN (accept qty).
+  3. Material issue from warehouse to project.
+  4. Project profitability: material cost > 0, actual cost includes issue.
+  Pass: stock reduced; GRN bill exists; profitability math sensible.
+
+SCRIPT 2 — Sales to client visibility
+  1. Enquiry → quotation → submit → GM approve → convert order → create project.
+  2. Add daily update on project.
+  3. Admin → Client portal: enable access for customer.
+  4. /portal/login: see project and update; quotation in list if approved.
+  Pass: client sees only their data; notification on quotation approve (if enabled).
+
+SCRIPT 3 — Payment to ledger
+  1. Staff payment request.
+  2. GM approve (different user).
+  3. Payment voucher exists; Day Book shows PV; dashboard pending count drops.
+  Pass: no journal before approval; reject path creates no voucher.
+
+
+SECTION P — DOCUMENT NUMBERS (SANITY CHECK)
+-------------------------------------------
+
+When created, documents should use auto numbers including:
+  PRJ-#####  ENQ-#####  QT-#####  PREQ-#####  RFQ-#####  PO-#####
+  GRN-#####  PINV-#####  TRF-#####  ISS-#####  ADJ-#####
+  PR-#####   PV-#####    PAY-##### (payroll)
+
+QA: create one of each type in a test division and confirm format.
+
+
+SECTION Q — KNOWN LIMITATIONS (DO NOT FILE AS BLOCKERS UNLESS SPEC SAYS)
+------------------------------------------------------------------------
+
+- Site photo upload needs Cloudflare R2 variables on the server.
+- Portal SMS OTP needs PORTAL_SMS_WEBHOOK_URL in production (else DEBUG logs only).
+- HR salary slip print may not yet match full NextGen letterhead on all fields.
+- Department Manager scope is module-based only (no extra department rules yet).
+- AL ABBAS test user has minimal permissions by default; expand in Staff access for broader QA.
+
+
+SECTION R — QUICK REFERENCE URLS (STAFF ERP)
+--------------------------------------------
+
+/login
+/projects
+/procurement/requests | /procurement/rfqs | /procurement/orders | /procurement/receipts
+/inventory/transfers | /inventory/issues | /inventory/adjustments | /inventory/low-stock
+/sales (enquiries & quotations via CRM menus)
+/payments/requests | /payments/approvals | /payments/vouchers
+/hr/employees | /hr/attendance | /hr/leave | /hr/payroll
+/reports/project-profitability | /reports/procurement-pipeline | /reports/approvals-audit
+/reports/consolidated-pack
+/settings/staff | /settings/client-portal | /settings/go-live | /settings/activity-log
+
+/portal/login  (clients only)
+
+---
+Document version: aligns with NextGen ERP Phases 0–10 (dashboard operations, client portal, HR, go-live UAT).
+For gaps vs original brief see docs/NEXTGEN_ERP_GAP_ANALYSIS.md.

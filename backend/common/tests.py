@@ -4,6 +4,7 @@ from rest_framework.test import APITestCase
 from accounts.models import Dimension, Organisation
 from accounts.roles import apply_role_defaults
 from common.dashboard_operations import build_dashboard_operations
+from common.go_live import build_readiness_report
 from common.nextgen_reports import project_profitability_report
 from inventory.models import Customer
 from projects.models import Project
@@ -55,3 +56,9 @@ class Phase9ReportTests(APITestCase):
         report = project_profitability_report(self.dimension.code)
         self.assertEqual(report["project_count"], 1)
         self.assertEqual(report["rows"][0]["name"], "Highway Package")
+
+    def test_readiness_report_structure(self):
+        payload = build_readiness_report()
+        self.assertIn("checks", payload)
+        self.assertIn("flows", payload)
+        self.assertEqual(len(payload["flows"]), 3)

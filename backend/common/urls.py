@@ -7,9 +7,11 @@ from common.report_views import (
     ProcurementPipelineReportView,
     ProjectProfitabilityReportView,
 )
+from common.go_live_views import GoLiveReadinessView
 from common.views import GlobalSearchView
 
 urlpatterns = [
+    path("go-live/readiness/", GoLiveReadinessView.as_view(), name="go-live-readiness"),
     path("search/", GlobalSearchView.as_view(), name="global-search"),
     path(
         "reports/project-profitability/",

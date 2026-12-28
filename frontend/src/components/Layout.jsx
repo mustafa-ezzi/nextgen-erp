@@ -721,6 +721,12 @@ const navigation = [
         icon: icons.users,
         orgAdminOnly: true,
       },
+      {
+        to: "/settings/go-live",
+        label: "Go-live checklist",
+        icon: icons.reports,
+        orgAdminOnly: true,
+      },
     ],
   },
   {
@@ -849,6 +855,7 @@ const pageTitles = {
   "/settings/staff": { title: "Staff access", eyebrow: "Admin" },
   "/settings/activity-log": { title: "Activity log", eyebrow: "Admin" },
   "/settings/client-portal": { title: "Client portal access", eyebrow: "Admin" },
+  "/settings/go-live": { title: "Go-live checklist", eyebrow: "Admin" },
   "/reports/coa-completeness": {
     title: "COA Completeness",
     eyebrow: "Reports",

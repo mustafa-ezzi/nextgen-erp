@@ -121,6 +121,7 @@ import ProcurementPipelineReportPage from "./pages/reports/ProcurementPipelineRe
 import PayrollSummaryReportPage from "./pages/reports/PayrollSummaryReportPage";
 import ApprovalsAuditReportPage from "./pages/reports/ApprovalsAuditReportPage";
 import ConsolidatedPackReportPage from "./pages/reports/ConsolidatedPackReportPage";
+import GoLiveChecklistPage from "./pages/settings/GoLiveChecklistPage";
 
 const PortalProtected = ({ children }) => {
   const { token, isPortalClient } = useAuth();
@@ -424,6 +425,7 @@ const App = () => (
         <Route path="settings/access" element={<CompanyAccessPage />} />
         <Route path="settings/activity-log" element={<ActivityLogPage />} />
         <Route path="settings/client-portal" element={<ClientPortalAccessPage />} />
+        <Route path="settings/go-live" element={<GoLiveChecklistPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

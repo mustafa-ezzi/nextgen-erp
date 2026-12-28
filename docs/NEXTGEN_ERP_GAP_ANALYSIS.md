@@ -4,10 +4,10 @@
 **Current product:** NextGen ERP (built on the existing trading / manufacturing ERP)  
 **Target:** NextGen ERP for NextGen Engineering Works + AL ABBAS
 
-**Standing:** about **90%** of the NextGen brief. Phase 0 through Phase 9 are in place.
+**Standing:** about **95%** of the NextGen brief. Phase 0 through Phase 10 are in place (HR letterhead polish remains optional).
 
 The existing app already does accounts, multi-company ledgers, sales, purchases, inventory, projects, and quotations.  
-The new ERP still needs HR polish and Phase 10 go-live testing on top of that.
+The new ERP is ready for production UAT; minor HR print polish can follow go-live.
 
 Brief Section 8 lists GRN, payment approvals, and role checks as already done. Payment approvals and GRN are now implemented.
 
@@ -34,6 +34,7 @@ Brief Section 8 lists GRN, payment approvals, and role checks as already done. P
 | Client portal | `/portal` — customer-scoped projects (progress, site photos), approved quotations, shared documents, in-app notifications; login via email/password or mobile OTP; staff enable access under Admin → Client portal |
 | Dashboard | Sales, profit, purchases, receivables, payables, charts; **operations** tile (pending approvals, projects, procurement, low stock, audit feed) |
 | Reports (operations) | Project profitability, procurement pipeline, payroll summary, approvals & audit, Super Admin consolidated pack (`/api/reports/…`) |
+| Go-live | **Admin → Go-live checklist** — env/security readiness API; automated UAT for the three core flows (`python manage.py test common.test_go_live_flows`); manual mobile/deploy smoke list |
 | Documents | Auto numbers for invoices, orders, receipts, payment docs, payment requests `PR-#####`, payment vouchers `PV-#####`, purchase requests `PREQ-#####`, RFQs `RFQ-#####`, purchase orders `PO-#####`, goods receipts `GRN-#####`, GRN supplier bills `PINV-#####`, stock transfers `TRF-#####`, material issues `ISS-#####`, stock adjustments `ADJ-#####`, projects `PRJ-#####`, enquiries `ENQ-#####`, quotations `QT-#####`. **NextGen navy/gold letterhead** on prints; branded **PO** and **GRN** print from procurement screens |
 
 ---
@@ -118,13 +119,11 @@ Keep finance, ledgers, customers, suppliers, invoices, stock balances, and repor
 - Reports: project profitability, procurement pipeline, payroll summary, approvals & audit, Super Admin consolidated pack
 - NextGen letterhead on prints; **PO** and **GRN** print previews on procurement pages
 
-### Phase 10 — Test and go live
+### Phase 10 — Test and go live *(done)*
 
-- Test the three main flows:
-  1. Project → budget → purchase → receiving → issue → costing
-  2. Enquiry → quotation → order → project → client progress → payment
-  3. Payment request → approval → voucher → accounts → reports
-- Security, mobile, and live deployment check
+- Automated integration tests: `common.test_go_live_flows` (three flows + portal login security)
+- `python manage.py go_live_check` and **Admin → Go-live checklist** (`/api/go-live/readiness/`)
+- Manual smoke: mobile layout, division switcher, Railway deploy/migrations
 
 ---
 
@@ -132,6 +131,6 @@ Keep finance, ledgers, customers, suppliers, invoices, stock balances, and repor
 
 **Keep:** finance, multi-company ledgers, customers/suppliers, invoices, stock, reports, login shell.
 
-**Build:** HR polish, go-live test pack (Phase 10).
+**Polish (optional):** HR salary slip letterhead, department-manager scope rules.
 
 **Result:** one NextGen ERP that runs daily work for NextGen Engineering Works and AL ABBAS, with separate ledgers and proper approvals.
