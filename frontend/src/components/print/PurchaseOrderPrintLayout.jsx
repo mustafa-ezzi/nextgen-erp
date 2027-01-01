@@ -1,9 +1,9 @@
 import {
-  CompanyLetterheadBanner,
   INVOICE_ACCENT,
   INVOICE_ACCENT_SOFT,
   invoiceDownloadFilename,
 } from "./InvoicePrintLayout";
+import LetterheadPrintFrame from "./LetterheadPrintFrame";
 import { formatMoney } from "../../utils/format";
 
 export const purchaseOrderDownloadFilename = invoiceDownloadFilename;
@@ -14,21 +14,14 @@ const PurchaseOrderPrintLayout = ({ order, company }) => {
 
   return (
     <article
-      className="inv-print-sheet mx-auto w-full max-w-[210mm] rounded-2xl border border-slate-200 bg-white p-6 text-slate-800 shadow-sm"
+      className="inv-print-sheet mx-auto w-full max-w-[210mm] text-slate-800"
       style={{
         "--inv-accent": INVOICE_ACCENT,
         "--inv-accent-soft": INVOICE_ACCENT_SOFT,
       }}
     >
-      <CompanyLetterheadBanner
-        companyName={company?.name}
-        logoSrc={company?.logoUrl || company?.logo || "/logo.png"}
-        address={company?.address}
-        phone={company?.phone}
-        email={company?.email}
-        ntn={company?.ntn}
-      />
-      <div className="mt-4 flex items-start justify-between gap-4">
+      <LetterheadPrintFrame company={company}>
+      <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[color:var(--inv-accent)]">
             Purchase order
@@ -84,6 +77,7 @@ const PurchaseOrderPrintLayout = ({ order, company }) => {
           <span className="font-semibold">Remarks:</span> {order.remarks}
         </p>
       ) : null}
+      </LetterheadPrintFrame>
     </article>
   );
 };

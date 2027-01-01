@@ -10,6 +10,7 @@ import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import FormInput from "../components/ui/FormInput";
 import { useToast } from "../context/ToastContext";
+import { BRAND_LOGO_BANNER } from "../constants/branding";
 
 const schema = z.object({
   token: z.string().min(1, "JWT token is required"),
@@ -113,12 +114,12 @@ const LoginPage = () => {
 
       <div className="relative z-10 flex w-full justify-center">
         <Card className="w-full max-w-lg bg-white/92 px-4 py-5 sm:px-6 sm:py-6">
-          <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-[#B8942A]">
-            NextGen Engineering Works
-          </p>
-          <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
-            NextGen ERP
-          </h2>
+          <img
+            src={BRAND_LOGO_BANNER}
+            alt="NextGen Engineering Works"
+            className="mx-auto w-full max-w-[320px] rounded-xl object-contain"
+          />
+          <h2 className="sr-only">NextGen ERP</h2>
           <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
             Sign in once, then switch NextGen or AL ABBAS from the top bar.
           </p>

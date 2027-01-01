@@ -76,6 +76,7 @@ def _attendance_paid_units(employee, year, month):
             continue
         if status in {
             AttendanceRecord.Status.PRESENT,
+            AttendanceRecord.Status.WORK_FROM_HOME,
             AttendanceRecord.Status.ON_LEAVE,
         }:
             paid += Decimal("1")

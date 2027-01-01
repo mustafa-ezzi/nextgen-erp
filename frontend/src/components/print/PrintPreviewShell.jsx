@@ -54,6 +54,10 @@ const buildPrintStyle = (orientation = "portrait") => `
       padding: 0 !important;
       overflow: visible !important;
     }
+    .letterhead-print-frame img {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
     .dc-print-page {
       break-inside: avoid;
       page-break-inside: avoid;

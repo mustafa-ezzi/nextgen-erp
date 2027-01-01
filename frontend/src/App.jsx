@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import SplashScreen from "./components/SplashScreen";
 import Layout from "./components/Layout";
 import { useAuth } from "./context/AuthContext";
 import LoginPage from "./pages/LoginPage";
@@ -175,8 +177,9 @@ const AdminProtected = ({ children }) => {
   return adminToken ? children : <Navigate to="/admin/login" replace />;
 };
 
-const App = () => (
-  <BrowserRouter>
+const SPLASH_SESSION_KEY = "nextgen-erp-splash-v2";
+
+const AppRoutes = () => (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/portal/login" element={<PortalLoginPage />} />
@@ -429,7 +432,39 @@ const App = () => (
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
-  </BrowserRouter>
 );
+
+const App = () => {
+  const [splashPhase, setSplashPhase] = useState(() =>
+    typeof window !== "undefined" &&
+    sessionStorage.getItem(SPLASH_SESSION_KEY) === "1"
+      ? "done"
+      : "show",
+  );
+
+  useEffect(() => {
+    if (splashPhase === "done") return undefined;
+    const fadeTimer = window.setTimeout(() => setSplashPhase("fading"), 2200);
+    const doneTimer = window.setTimeout(() => {
+      sessionStorage.setItem(SPLASH_SESSION_KEY, "1");
+      setSplashPhase("done");
+    }, 3000);
+    return () => {
+      window.clearTimeout(fadeTimer);
+      window.clearTimeout(doneTimer);
+    };
+  }, [splashPhase]);
+
+  return (
+    <>
+      {splashPhase !== "done" ? (
+        <SplashScreen fading={splashPhase === "fading"} />
+      ) : null}
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </>
+  );
+};
 
 export default App;

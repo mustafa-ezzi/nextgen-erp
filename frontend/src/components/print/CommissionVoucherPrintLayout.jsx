@@ -1,5 +1,6 @@
 import { amountInWords, formatMoney } from "../../utils/format";
-import { CompanyLetterheadBanner, num } from "./InvoicePrintLayout";
+import { num } from "./InvoicePrintLayout";
+import LetterheadPrintFrame from "./LetterheadPrintFrame";
 
 /**
  * Printable salesman commission voucher (letterhead + voucher body).
@@ -46,7 +47,7 @@ const CommissionVoucherPrintLayout = ({
 
   return (
     <article
-      className="inv-print-sheet mx-auto max-w-[210mm] bg-white px-8 py-8 text-slate-800 print:max-w-none print:px-0 print:py-0"
+      className="inv-print-sheet mx-auto max-w-[210mm] text-slate-800 print:max-w-none"
       style={{
         ["--inv-accent"]: "#0f766e",
         ["--inv-accent-soft"]: "#ecfdf5",
@@ -54,15 +55,7 @@ const CommissionVoucherPrintLayout = ({
           '"Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif',
       }}
     >
-      <CompanyLetterheadBanner
-        companyName={companyName}
-        logoSrc={logoSrc}
-        address={company?.address || ""}
-        phone={company?.phone || ""}
-        email={company?.email || ""}
-        ntn={company?.ntn || ""}
-      />
-
+      <LetterheadPrintFrame company={company}>
       <div className="my-6 flex items-center gap-4">
         <div className="h-px flex-1 bg-slate-200" />
         <h1 className="shrink-0 text-[24px] font-extrabold tracking-[0.12em] text-slate-800">
@@ -269,6 +262,7 @@ const CommissionVoucherPrintLayout = ({
           Authorized / Received
         </div>
       </div>
+      </LetterheadPrintFrame>
     </article>
   );
 };

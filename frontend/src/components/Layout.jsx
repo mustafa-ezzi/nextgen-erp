@@ -7,6 +7,7 @@ import GlobalSearch from "./GlobalSearch";
 import DivisionSwitcher from "./ui/DivisionSwitcher";
 import dimensionService from "../api/services/dimensionService";
 import { childMaySeeNavPerm } from "../utils/tenantAccess";
+import { BRAND_LOGO_MARK } from "../constants/branding";
 
 /* ─────────────────────────────────────────────────────────────────
    SVG ICON PRIMITIVE
@@ -1228,9 +1229,9 @@ const Layout = () => {
       <div className="px-4 pt-1 pb-5">
         <div className="flex items-center gap-3">
           <img
-            src="/logo-side.png"
+            src={BRAND_LOGO_MARK}
             alt="NextGen ERP"
-            className="h-10 w-10 shrink-0 rounded-xl object-contain shadow-lg shadow-blue-900/20"
+            className="h-10 w-10 shrink-0 rounded-lg object-contain"
           />
           <div className="min-w-0 flex-1">
             <p className="truncate text-[15px] font-bold text-white leading-tight">

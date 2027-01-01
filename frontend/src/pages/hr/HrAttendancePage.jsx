@@ -6,7 +6,13 @@ import hrService from "../../api/services/hrService";
 import { parseApiError } from "../../utils/apiErrors";
 import { useToast } from "../../context/ToastContext";
 
-const STATUSES = ["PRESENT", "ABSENT", "HALF_DAY", "ON_LEAVE"];
+const STATUSES = ["PRESENT", "WORK_FROM_HOME", "ABSENT", "HALF_DAY", "ON_LEAVE"];
+
+const formatStatus = (status) =>
+  String(status || "")
+    .replace(/_/g, " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
 
 const HrAttendancePage = () => {
   const toast = useToast();
@@ -102,7 +108,7 @@ const HrAttendancePage = () => {
           >
             {STATUSES.map((status) => (
               <option key={status} value={status}>
-                {status.replace("_", " ")}
+                {formatStatus(status)}
               </option>
             ))}
           </select>
@@ -133,7 +139,7 @@ const HrAttendancePage = () => {
                 <tr key={row.id} className="border-t border-slate-100">
                   <td className="px-4 py-3">{row.date}</td>
                   <td className="px-4 py-3">{row.employee_name}</td>
-                  <td className="px-4 py-3">{row.status}</td>
+                  <td className="px-4 py-3">{formatStatus(row.status)}</td>
                   <td className="px-4 py-3 text-slate-600">{row.remarks || "—"}</td>
                 </tr>
               ))}

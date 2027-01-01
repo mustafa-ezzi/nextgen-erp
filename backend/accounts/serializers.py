@@ -223,7 +223,9 @@ class TenantStaffSerializer(serializers.ModelSerializer):
         from accounts.roles import (
             ROLE_EMPLOYEE,
             ROLE_GENERAL_MANAGER,
+            ROLE_SUPER_ADMIN,
             STAFF_ASSIGNABLE_ROLES,
+            is_super_admin,
         )
 
         if self.instance is None and not attrs.get("password"):
@@ -232,11 +234,18 @@ class TenantStaffSerializer(serializers.ModelSerializer):
         role = (attrs.get("company_role") or getattr(self.instance, "company_role", "") or ROLE_EMPLOYEE).strip().upper()
         if role not in STAFF_ASSIGNABLE_ROLES:
             raise serializers.ValidationError(
-                {"company_role": "Choose General Manager, Department Manager, or Employee."}
+                {"company_role": "Choose Super Admin, General Manager, Department Manager, or Employee."}
+            )
+        request = self.context.get("request")
+        if role == ROLE_SUPER_ADMIN and (
+            not request or not is_super_admin(request.user)
+        ):
+            raise serializers.ValidationError(
+                {"company_role": "Only a Super Admin can assign the Super Admin role."}
             )
         attrs["company_role"] = role
 
-        if role != ROLE_GENERAL_MANAGER:
+        if role not in {ROLE_GENERAL_MANAGER, ROLE_SUPER_ADMIN}:
             perms = attrs.get("ui_permissions")
             if perms is None and self.instance is not None:
                 perms = self.instance.ui_permissions

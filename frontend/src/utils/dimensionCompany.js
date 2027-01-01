@@ -1,3 +1,5 @@
+import { BRAND_LOGO_MARK } from "../constants/branding";
+
 /**
  * Resolve company letterhead fields from a dimension record.
  * Logos: Sams / SAM → sam logo; AM → am logo (files in /public).
@@ -13,12 +15,11 @@ export const dimensionLogoSrc = (dimension) => {
     code === "NEXTGEN" ||
     /\bNEXTGEN\b/.test(blob)
   ) {
-    return "/logo.png";
+    return BRAND_LOGO_MARK;
   }
   if (code === "AL_ABBAS" || /\bAL[\s_]?ABBAS\b/.test(blob)) {
-    return "/logo.png";
-  }
-  if (
+    return BRAND_LOGO_MARK;
+  }  if (
     code === "SAMS" ||
     code === "SAM" ||
     /\bSAMS\b/.test(blob) ||
@@ -29,7 +30,7 @@ export const dimensionLogoSrc = (dimension) => {
   if (code === "AM" || /(^|\s)AM(\s|$)/.test(blob)) {
     return encodeURI("/am logo.jpg");
   }
-  return "/logo.png";
+  return BRAND_LOGO_MARK;
 };
 
 export const dimensionToCompanyConfig = (dimension) => ({

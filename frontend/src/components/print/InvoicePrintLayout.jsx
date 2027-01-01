@@ -1,4 +1,5 @@
 import { amountInWords, formatMoney } from "../../utils/format";
+import LetterheadPrintFrame from "./LetterheadPrintFrame";
 
 /** NextGen navy + gold letterhead accents (Phase 9). */
 export const INVOICE_ACCENT = "#0b1f3a";
@@ -162,7 +163,7 @@ const InvoicePrintLayout = ({
 
   return (
     <article
-      className="inv-print-sheet mx-auto max-w-[210mm] bg-white px-8 py-8 text-slate-800 print:max-w-none print:px-0 print:py-0"
+      className="inv-print-sheet mx-auto max-w-[210mm] text-slate-800 print:max-w-none"
       style={{
         ["--inv-accent"]: INVOICE_ACCENT,
         ["--inv-accent-soft"]: INVOICE_ACCENT_SOFT,
@@ -170,16 +171,7 @@ const InvoicePrintLayout = ({
           '"Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif',
       }}
     >
-      {/* Logo left + company details */}
-      <CompanyLetterheadBanner
-        companyName={companyName}
-        logoSrc={logoSrc}
-        address={companyAddress}
-        phone={companyPhone}
-        email={companyEmail}
-        ntn={companyNtn}
-      />
-
+      <LetterheadPrintFrame company={company}>
       {/* Centered title with rules */}
       <div className="my-6 flex items-center gap-4">
         <div className="h-px flex-1 bg-slate-200" />
@@ -379,6 +371,7 @@ const InvoicePrintLayout = ({
           ))}
         </div>
       </div>
+      </LetterheadPrintFrame>
     </article>
   );
 };

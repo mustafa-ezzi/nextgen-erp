@@ -36,6 +36,18 @@
   --brand-soft: rgba(232, 197, 71, 0.2);
 }
 
+@keyframes splash-load {
+  0% {
+    transform: translateX(-120%);
+  }
+  50% {
+    transform: translateX(40%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
 html {
   scroll-behavior: smooth;
 }

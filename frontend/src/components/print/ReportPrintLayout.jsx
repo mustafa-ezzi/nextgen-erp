@@ -1,5 +1,6 @@
 import { formatMoney } from "../../utils/format";
 import { dimensionLogoSrc } from "../../utils/dimensionCompany";
+import LetterheadPrintFrame from "./LetterheadPrintFrame";
 
 export const REPORT_PRINT_FONT =
   '"Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif';
@@ -157,9 +158,10 @@ export const getReportPrintBrand = () => {
     return {
       name: match?.name?.trim() || "NextGen ERP",
       logoSrc: dimensionLogoSrc(match),
+      code: match?.code || tenantId,
     };
   } catch {
-    return { name: "NextGen ERP", logoSrc: "/logo.png" };
+    return { name: "NextGen ERP", logoSrc: "/branding/logo-mark.jpeg", code: "" };
   }
 };
 
@@ -201,53 +203,23 @@ const ReportPrintLayout = ({
           { label: "Date", value: printedOn },
         ];
 
+  const reportCompany = company || {
+    code: defaults.code || "",
+    name: brand,
+  };
+
   return (
     <article
-      className="rpt-print-sheet mx-auto w-full max-w-full overflow-x-hidden bg-white text-slate-800 print:max-w-none"
+      className="rpt-print-sheet mx-auto w-full max-w-full overflow-x-hidden text-slate-800 print:max-w-none"
       style={{ fontFamily: REPORT_PRINT_FONT }}
     >
       <style>{REPORT_PRINT_BODY_STYLE}</style>
 
-      <header className="border-b border-slate-200 pb-4">
-        <div className="flex items-center gap-4">
-          <div className="relative flex h-[88px] w-[160px] shrink-0 items-center justify-start overflow-hidden bg-white print:h-[24mm] print:w-[44mm]">
-            <img
-              src={logo}
-              alt={brand}
-              className="h-full w-full object-contain object-left"
-              onError={(event) => {
-                event.currentTarget.style.display = "none";
-                const fallback = event.currentTarget.nextElementSibling;
-                if (fallback) fallback.style.display = "flex";
-              }}
-            />
-            <div
-              className="absolute inset-0 hidden items-center justify-center"
-              aria-hidden
-            >
-              <span className="text-lg font-extrabold uppercase tracking-wide text-slate-800">
-                {brand}
-              </span>
-            </div>
-          </div>
-          <div className="min-w-0 flex-1 text-right">
-            <h1 className="text-[22px] font-extrabold uppercase tracking-[0.06em] text-slate-800">
-              {title}
-            </h1>
-            <p className="mt-1 text-[13px] font-semibold text-slate-700">{brand}</p>
-            {(companyAddress || companyPhone || companyEmail || companyNtn) && (
-              <div className="mt-1 space-y-0.5 text-[10px] leading-relaxed text-slate-500">
-                {companyAddress ? (
-                  <p className="whitespace-pre-wrap">{companyAddress}</p>
-                ) : null}
-                {companyPhone ? <p>{companyPhone}</p> : null}
-                {companyEmail ? <p>{companyEmail}</p> : null}
-                {companyNtn ? <p>NTN: {companyNtn}</p> : null}
-              </div>
-            )}
-          </div>
-        </div>
-      </header>
+      <LetterheadPrintFrame company={reportCompany}>
+      <h1 className="text-center text-[20px] font-extrabold uppercase tracking-[0.08em] text-slate-800">
+        {title}
+      </h1>
+      <p className="mt-1 text-center text-[12px] font-semibold text-slate-600">{brand}</p>
 
       <div className="mt-4 grid grid-cols-2 gap-x-10 gap-y-1.5 text-[11px] text-slate-600">
         <div className="space-y-1">
@@ -269,6 +241,7 @@ const ReportPrintLayout = ({
       </div>
 
       <div className="rpt-print-body mt-5">{children}</div>
+      </LetterheadPrintFrame>
     </article>
   );
 };

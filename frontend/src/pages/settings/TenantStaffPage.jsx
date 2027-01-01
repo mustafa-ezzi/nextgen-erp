@@ -15,7 +15,7 @@ import {
   setModuleAccessMode,
 } from "../../constants/tenantUiPermissions";
 import {
-  COMPANY_ROLE_OPTIONS,
+  companyRoleOptionsForUser,
   roleNeedsModulePermissions,
 } from "../../constants/companyRoles";
 
@@ -38,7 +38,11 @@ const accessSelectClassName =
 
 const TenantStaffPage = () => {
   const toast = useToast();
-  const { allowedDimensions, tenantId } = useAuth();
+  const { allowedDimensions, tenantId, isSuperAdmin } = useAuth();
+  const companyRoleOptions = useMemo(
+    () => companyRoleOptionsForUser(isSuperAdmin),
+    [isSuperAdmin],
+  );
   const divisionOptions = Array.isArray(allowedDimensions) ? allowedDimensions : [];
   const [rows, setRows] = useState([]);
   const [salesmen, setSalesmen] = useState([]);
@@ -424,7 +428,7 @@ const TenantStaffPage = () => {
                   setForm((p) => ({ ...p, company_role: e.target.value }))
                 }
               >
-                {COMPANY_ROLE_OPTIONS.map((role) => (
+                {companyRoleOptions.map((role) => (
                   <option key={role.id} value={role.id}>
                     {role.label}
                   </option>

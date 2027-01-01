@@ -1,4 +1,4 @@
-import { CompanyLetterheadBanner } from "./InvoicePrintLayout";
+import LetterheadPrintFrame from "./LetterheadPrintFrame";
 import { formatMoney } from "../../utils/format";
 
 const COL_COUNT = 8;
@@ -62,7 +62,7 @@ const RateListPrintLayout = ({
 
   return (
     <article
-      className="inv-print-sheet mx-auto max-w-[210mm] bg-white px-8 py-8 text-slate-800 print:max-w-none print:px-0 print:py-0"
+      className="inv-print-sheet mx-auto max-w-[210mm] text-slate-800 print:max-w-none"
       style={{
         ["--inv-accent"]: "#1e293b",
         ["--inv-accent-soft"]: "#f1f5f9",
@@ -72,16 +72,8 @@ const RateListPrintLayout = ({
         printColorAdjust: "exact",
       }}
     >
-      <CompanyLetterheadBanner
-        companyName={companyName}
-        logoSrc={logoSrc}
-        address={company?.address || ""}
-        phone={company?.phone || ""}
-        email={company?.email || ""}
-        ntn={company?.ntn || ""}
-      />
-
-      <div className="mt-5 flex justify-end">
+      <LetterheadPrintFrame company={company}>
+      <div className="flex justify-end">
         <div className="border border-slate-300 px-3 py-1.5 text-right">
           <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-slate-500">
             Date
@@ -184,6 +176,7 @@ const RateListPrintLayout = ({
           </tbody>
         </table>
       )}
+      </LetterheadPrintFrame>
     </article>
   );
 };

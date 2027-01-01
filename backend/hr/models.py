@@ -83,6 +83,7 @@ class EmployeeProfile(BaseModel):
 class AttendanceRecord(BaseModel):
     class Status(models.TextChoices):
         PRESENT = "PRESENT", "Present"
+        WORK_FROM_HOME = "WORK_FROM_HOME", "Work from home"
         ABSENT = "ABSENT", "Absent"
         HALF_DAY = "HALF_DAY", "Half day"
         ON_LEAVE = "ON_LEAVE", "On leave"
