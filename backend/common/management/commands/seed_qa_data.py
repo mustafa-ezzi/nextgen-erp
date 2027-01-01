@@ -3,9 +3,9 @@ Seed demo master data for QA on staging/production (Railway).
 
 Safe to re-run: uses fixed "QA Demo …" names per tenant.
 
-Example (Railway):
-  railway run python manage.py seed_qa_data
-  railway run python manage.py seed_qa_data --tenants NEXTGEN_ENGINEERING
+Example (Railway — use SSH; local `railway run` can hit SQLite or an unreachable private DB host):
+  railway ssh --environment production --service miraculous-upliftment python manage.py seed_qa_data
+  railway ssh ... python manage.py seed_qa_data --tenants NEXTGEN_ENGINEERING
 """
 
 from datetime import date

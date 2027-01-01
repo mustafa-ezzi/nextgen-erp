@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 import Button from "./ui/Button";
 import GlobalSearch from "./GlobalSearch";
+import DivisionSwitcher from "./ui/DivisionSwitcher";
 import dimensionService from "../api/services/dimensionService";
 import { childMaySeeNavPerm } from "../utils/tenantAccess";
 
@@ -1425,19 +1426,21 @@ const Layout = () => {
             <GlobalSearch />
 
             {workspaceDimensions.length > 0 ? (
-              <label className="hidden min-w-[180px] items-center gap-2 sm:flex">
+              <div className="hidden sm:block">
                 <span className="sr-only">Division</span>
-                <select
-                  className="h-8 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 shadow-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+                <DivisionSwitcher
+                  showAllOption={workspaceDimensions.length > 1}
+                  options={workspaceDimensions}
                   value={
                     createTenantIds.length > 1
                       ? "ALL"
                       : tenantId || workspaceDimensions[0]?.code || ""
                   }
-                  onChange={(event) => {
-                    const next = event.target.value;
+                  onChange={(next) => {
                     if (next === "ALL") {
-                      const codes = workspaceDimensions.map((item) => item.code).filter(Boolean);
+                      const codes = workspaceDimensions
+                        .map((item) => item.code)
+                        .filter(Boolean);
                       setCreateTenants(codes);
                       if (!codes.includes(tenantId) && codes[0]) setTenant(codes[0]);
                     } else {
@@ -1446,17 +1449,8 @@ const Layout = () => {
                     }
                     window.location.reload();
                   }}
-                >
-                  {workspaceDimensions.length > 1 ? (
-                    <option value="ALL">All divisions</option>
-                  ) : null}
-                  {workspaceDimensions.map((item) => (
-                    <option key={item.code} value={item.code}>
-                      {item.name || item.code}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                />
+              </div>
             ) : null}
 
             {/* Right actions */}

@@ -39,9 +39,11 @@ QA checks for login:
 SECTION A2 — PRE-LOADED QA DEMO DATA (Railway / staging)
 --------------------------------------------------------
 
-On the deployed backend, run once (or after a fresh DB):
+On the deployed backend, run once (or after a fresh DB). Use SSH so the command runs
+inside Railway with the real Postgres (do not use local `railway run` with USE_SQLITE):
 
-  railway run --environment production py -3 manage.py seed_qa_data
+  cd backend
+  railway ssh --environment production --service miraculous-upliftment python manage.py seed_qa_data
 
 Local SQLite:
 

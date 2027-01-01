@@ -26,7 +26,6 @@ const LoginPage = () => {
   const navigate = useNavigate();
   const [tab] = useState("api");
   const [error, setError] = useState("");
-  const [info, setInfo] = useState("");
   const toast = useToast();
 
   const form = useForm({
@@ -52,7 +51,6 @@ const LoginPage = () => {
 
   const onApiSubmit = apiForm.handleSubmit(async (values) => {
     setError("");
-    setInfo("");
     try {
       const response = await authService.login(values);
 
@@ -94,15 +92,9 @@ const LoginPage = () => {
 
       toast.success(`Welcome ${user.email}!`);
       navigate(isPortalClient ? "/portal" : "/");
-    } catch (apiError) {
-      const errorMessage =
-        apiError?.response?.data?.message ||
-        apiError?.response?.data?.details?.non_field_errors?.[0] ||
-        apiError?.response?.data?.detail ||
-        "API login failed. Check backend auth setup.";
-      setError(errorMessage);
-      setInfo("Ensure backend is running and user credentials are correct.");
-      toast.error("Login failed");
+    } catch {
+      setError("Invalid credentials");
+      toast.error("Invalid credentials");
     }
   });
 
@@ -173,12 +165,6 @@ const LoginPage = () => {
               {error}
             </p>
           )}
-          {info && (
-            <p className="mt-3 text-sm font-medium text-amber-700 dark:text-amber-300">
-              {info}
-            </p>
-          )}
-
           <div className="mt-5 rounded-[24px] bg-slate-50 p-4 text-xs leading-6 text-slate-600 dark:bg-slate-800/80 dark:text-slate-300">
             <strong className="text-slate-900 dark:text-slate-100">
               Dev Test Credentials:

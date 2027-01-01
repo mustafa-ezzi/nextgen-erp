@@ -33,8 +33,8 @@ To preload QA demo suppliers, customers, warehouses, projects, stock, enquiry, H
 # Local
 py -3 manage.py seed_qa_data
 
-# Railway (from backend folder, production DB)
-railway run --environment production py -3 manage.py seed_qa_data
+# Railway (from backend folder; runs on the server, not your PC)
+railway ssh --environment production --service miraculous-upliftment python manage.py seed_qa_data
 ```
 
 Portal test user: `qa-portal@demo.test` / `qaPortal123` (see `docs/USER_GUIDE.txt` Section A2).
